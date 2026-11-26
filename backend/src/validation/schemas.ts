@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import {
   COMPLAINT_CATEGORIES, COMPLAINT_PRIORITIES, COMPLAINT_STATUSES, COMPLAINT_TYPES, DEPARTMENTS,
-  FACILITY_CATEGORIES, PAYMENT_METHODS, PAYMENT_STATUSES, PAYMENT_TYPES, RESERVATION_STATUSES,
+  FACILITY_CATEGORIES, NEWS_CATEGORIES, NEWS_TYPES, PAYMENT_METHODS, PAYMENT_STATUSES, PAYMENT_TYPES, RESERVATION_STATUSES,
 } from '../config/constants';
 import { boolish, isoDate, objectId, optionalEmpty, phone, stringList, time } from './helpers';
 
@@ -178,3 +178,23 @@ export const reviewVisitorSchema = z.object({
   status: z.enum(['Approved', 'Rejected']),
   adminNote: z.string().trim().max(300).optional(),
 });
+
+// ---------- News & Events ----------
+const newsBase = z.object({
+  type: z.enum(NEWS_TYPES, { error: 'Choose News or Event' }),
+  title: z.string().trim().min(3, { error: 'Title is required' }).max(120),
+  summary: z.string().trim().min(10, { error: 'Write a short summary (10+ characters)' }).max(280),
+  content: z.string().trim().max(5000).optional(),
+  category: z.enum(NEWS_CATEGORIES, { error: 'Choose a category' }).optional(),
+  eventDate: optionalEmpty(isoDate),
+  startTime: optionalEmpty(time),
+  endTime: optionalEmpty(time),
+  location: z.string().trim().max(120).optional(),
+  isPublished: boolish.optional(),
+});
+
+const newsTimesValid = (d: { startTime?: string; endTime?: string }) => !d.startTime || !d.endTime || d.startTime < d.endTime;
+const newsTimesMsg = { error: 'End time must be after start time', path: ['endTime'] };
+
+export const createNewsSchema = newsBase.refine(newsTimesValid, newsTimesMsg);
+export const updateNewsSchema = newsBase.partial().refine(newsTimesValid, newsTimesMsg);

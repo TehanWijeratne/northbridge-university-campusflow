@@ -2,10 +2,10 @@
  * Fictional sample data for Northbridge University (Harbourside Campus).
  * All people, buildings and records here are invented for demonstration purposes.
  */
-import { Complaint, Facility, Payment, Reservation, Staff, User, Visitor } from '../models';
+import { Complaint, Facility, News, Payment, Reservation, Staff, User, Visitor } from '../models';
 import { makeCode, toMinutes, todayISO } from '../utils/codes';
 
-const img = (id: string) => ({ url: `https://images.unsplash.com/photo-${id}?w=1200&q=80`, publicId: `seed:${id}` });
+const img = (id: string) => ({ url: `https://images.unsplash.com/photo-${id}?w=1600&q=85&auto=format&fit=crop`, publicId: `seed:${id}` });
 
 function dayOffset(n: number) {
   const d = new Date();
@@ -56,20 +56,21 @@ const STUDENTS = [
   { name: 'Jordan Ellis', email: 'jordan.ellis@student.northbridge.edu', studentId: 'NBU240288', faculty: 'Faculty of Humanities & Sciences', phone: '+1 555 010 6652' },
 ];
 
+/** Password for the demo students in the LOCAL in-memory dev server and tests only. The real seed script requires SEED_STUDENT_PASSWORD. */
 export const DEMO_STUDENT_PASSWORD = 'Student@123';
 
-export async function seedDatabase(opts: { adminEmail: string; adminPassword: string; adminName?: string; log?: boolean }) {
+export async function seedDatabase(opts: { adminEmail: string; adminPassword: string; adminName?: string; studentPassword?: string; log?: boolean }) {
   const log = (...a: unknown[]) => opts.log !== false && console.log('[seed]', ...a);
 
   await Promise.all([
     User.deleteMany({}), Facility.deleteMany({}), Reservation.deleteMany({}), Staff.deleteMany({}),
-    Payment.deleteMany({}), Complaint.deleteMany({}), Visitor.deleteMany({}),
+    Payment.deleteMany({}), Complaint.deleteMany({}), Visitor.deleteMany({}), News.deleteMany({}),
   ]);
 
   // Users (created one-by-one so the password hashing hook runs)
   const admin = await User.create({ name: opts.adminName ?? 'Campus Administrator', email: opts.adminEmail, password: opts.adminPassword, role: 'admin', phone: '+1 555 010 0001' });
   const students = [];
-  for (const s of STUDENTS) students.push(await User.create({ ...s, password: DEMO_STUDENT_PASSWORD, role: 'student' }));
+  for (const s of STUDENTS) students.push(await User.create({ ...s, password: opts.studentPassword ?? DEMO_STUDENT_PASSWORD, role: 'student' }));
   const [peter, aisha, lucas, meilin, jordan] = students;
   log(`users: 1 admin, ${students.length} students`);
 
@@ -176,6 +177,30 @@ export async function seedDatabase(opts: { adminEmail: string; adminPassword: st
     V(admin, 'Dr. Helen Park', '+1 555 300 5555', 'External examiner – Computing', 'Department', dayOffset(1), '10:00', 'Approved', { hostDepartment: 'Computer Science' }),
   ]);
   log(`visitors: ${visitors.length}`);
+
+  // News & Events (fictional Northbridge stories; images use the same Unsplash photo set)
+  const N = (type: 'News' | 'Event', title: string, summary: string, content: string, category: string, image: string, extra: Record<string, unknown> = {}) => ({
+    type, title, summary, content, category, image: img(image), createdBy: admin._id, isPublished: true, ...extra,
+  });
+  const news = await News.insertMany([
+    N('News', 'Aldridge Library extends opening hours for exams', 'From next week the Main Library stays open until midnight, with extra group pods on Level 2.',
+      'To support students during the exam period, Aldridge Main Library will stay open until 00:00 from Monday to Friday. Additional group study pods are available on Level 2 and can be reserved in CampusFlow. Silent zones on Levels 3 and 4 remain strictly quiet.', 'Academic', '1521587760476-6c12a4b040da', { createdAt: ago(1) }),
+    N('News', 'New 3D printers arrive at the Innovation Hub', 'Four new 3D printers are ready for student projects - book the studio to use them.',
+      'The Innovation Hub Studio now has four additional 3D printers for coursework and society projects. Book the studio through CampusFlow and complete the short safety briefing at the front desk before your first print.', 'Campus', '1519389950473-47ba0277781c', { createdAt: ago(3) }),
+    N('News', 'Harbourside courts reopen with new floodlights', 'The outdoor courts are back with brighter LED floodlights for evening games.',
+      'Estates & Facilities have finished upgrading the Harbourside Outdoor Courts. The new LED floodlights mean courts can be booked until 20:00 all year round.', 'Sports', '1546519638-68e109498ffc', { createdAt: ago(6) }),
+    N('News', 'Wellbeing drop-in sessions every Wednesday', 'Free, confidential drop-in sessions with the Student Affairs team at The Commons.',
+      'Student Affairs runs a wellbeing drop-in every Wednesday from 12:00 to 14:00 at The Commons. No appointment needed.', 'Wellbeing', '1554118811-1e0d58224f24', { createdAt: ago(9) }),
+    N('Event', 'Northbridge Careers Fair 2026', 'Meet 40+ employers, get your CV reviewed and attend short talks from alumni.',
+      'The annual Careers Fair brings employers from technology, finance, engineering and the public sector to Grantham Auditorium. Bring printed CVs and your student card.', 'Careers', '1505373877841-8d25f7d46678', { eventDate: dayOffset(5), startTime: '10:00', endTime: '16:00', location: 'Grantham Auditorium' }),
+    N('Event', 'Hackathon: Build for Campus', 'A 24-hour hackathon to build tools that make campus life easier. Teams of 2-4.',
+      'Form a team of two to four and build something that improves life at Northbridge. Mentors from the Software Engineering department will be on hand throughout. Food provided.', 'Clubs & Societies', '1531482615713-2afd69097998', { eventDate: dayOffset(9), startTime: '09:00', endTime: '21:00', location: 'Kepler Computing Lab A' }),
+    N('Event', 'Guest lecture: The future of sustainable cities', 'Professor Amara Osei on designing low-carbon cities. Open to all students.',
+      'Join Professor Amara Osei for a guest lecture on sustainable urban design, followed by a Q&A session.', 'Academic', '1524178232363-1fb2b075b655', { eventDate: dayOffset(2), startTime: '15:00', endTime: '16:30', location: 'Whitmore Lecture Theatre 1' }),
+    N('Event', 'Inter-faculty basketball final', 'Faculty of Computing vs. Business School - come and support your team!', 'The final of the inter-faculty basketball league at the Meridian Sports Complex. Free entry.',
+      'Sports', '1546519638-68e109498ffc', { eventDate: dayOffset(-4), startTime: '18:00', endTime: '20:00', location: 'Meridian Sports Complex' }),
+  ]);
+  log(`news & events: ${news.length}`);
 
   return { admin: admin.email, students: students.map((s) => s.email) };
 }

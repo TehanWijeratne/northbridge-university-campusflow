@@ -24,4 +24,7 @@ export const COMPLAINT_CATEGORIES = [
 export const COMPLAINT_PRIORITIES = ['Low', 'Medium', 'High'] as const;
 export const COMPLAINT_STATUSES = ['Submitted', 'Under Review', 'In Progress', 'Resolved', 'Rejected'] as const;
 
+export const NEWS_TYPES = ['News', 'Event'] as const;
+export const NEWS_CATEGORIES = ['Campus', 'Academic', 'Sports', 'Clubs & Societies', 'Careers', 'Wellbeing'] as const;
+
 export const VISITOR_STATUSES = ['Pending', 'Approved', 'Rejected', 'Checked In', 'Checked Out'] as const;

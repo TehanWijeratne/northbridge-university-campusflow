@@ -347,6 +347,75 @@ describe('Module 6 - Visitors', () => {
   });
 });
 
+describe('Module 7 - News & Events', () => {
+  it('lists published news newest first and upcoming events soonest first', async () => {
+    const n = await request(app).get('/api/news?type=News').set(auth(student));
+    expect(n.status).toBe(200);
+    expect(n.body.data.length).toBeGreaterThan(0);
+    expect(n.body.data.every((x: { type: string }) => x.type === 'News')).toBe(true);
+    const e = await request(app).get('/api/news?type=Event&scope=upcoming').set(auth(student));
+    const dates = e.body.data.map((x: { eventDate: string }) => x.eventDate);
+    expect(dates.length).toBeGreaterThan(1);
+    expect([...dates].sort()).toEqual(dates);
+    expect(dates.every((d: string) => d >= dayOffset(0))).toBe(true);
+  });
+
+  it('admin creates an event with an image upload; students cannot create', async () => {
+    const res = await request(app).post('/api/news').set(auth(admin))
+      .field('type', 'Event').field('title', 'Robotics showcase').field('summary', 'Student robots on show in the Innovation Hub.')
+      .field('category', 'Clubs & Societies').field('eventDate', dayOffset(3)).field('startTime', '14:00').field('endTime', '16:00')
+      .field('location', 'Innovation Hub').attach('image', PNG, { filename: 'event.png', contentType: 'image/png' });
+    expect(res.status).toBe(201);
+    expect(res.body.data.image.url).toMatch(/^http/);
+    expect((await request(app).post('/api/news').set(auth(student)).send({ type: 'News', title: 'Nope', summary: 'Students cannot post news.' })).status).toBe(403);
+  });
+
+  it('validates input: events need a date, end after start, news clears event fields', async () => {
+    const noDate = await request(app).post('/api/news').set(auth(admin)).send({ type: 'Event', title: 'Mystery event', summary: 'An event without a date.' });
+    expect(noDate.status).toBe(400);
+    expect(noDate.body.errors.eventDate).toBeDefined();
+    const badTime = await request(app).post('/api/news').set(auth(admin)).send({ type: 'Event', title: 'Backwards', summary: 'Ends before it starts.', eventDate: dayOffset(2), startTime: '15:00', endTime: '14:00' });
+    expect(badTime.status).toBe(400);
+    const newsPost = await request(app).post('/api/news').set(auth(admin)).send({ type: 'News', title: 'Plain news', summary: 'News posts have no event date.', eventDate: dayOffset(2) });
+    expect(newsPost.status).toBe(201);
+    expect(newsPost.body.data.eventDate).toBeUndefined();
+  });
+
+  it('drafts are hidden from students; admin can publish, update and delete', async () => {
+    const draft = await request(app).post('/api/news').set(auth(admin)).send({ type: 'News', title: 'Draft notice', summary: 'Not visible to students yet.', isPublished: false });
+    const id = draft.body.data._id;
+    expect((await request(app).get(`/api/news/${id}`).set(auth(student))).status).toBe(404);
+    const list = await request(app).get('/api/news?type=News').set(auth(student));
+    expect(list.body.data.some((x: { _id: string }) => x._id === id)).toBe(false);
+    const pub = await request(app).put(`/api/news/${id}`).set(auth(admin)).send({ isPublished: true, title: 'Published notice' });
+    expect(pub.status).toBe(200);
+    expect((await request(app).get(`/api/news/${id}`).set(auth(student))).body.data.title).toBe('Published notice');
+    expect((await request(app).delete(`/api/news/${id}`).set(auth(admin))).status).toBe(200);
+    expect((await request(app).get(`/api/news/${id}`).set(auth(admin))).status).toBe(404);
+  });
+});
+
+describe('Security', () => {
+  it('redacts MongoDB credentials and secret env values from log text', async () => {
+    const { redact, describeMongoUri } = await import('../src/utils/redact');
+    // Fake value, assembled from parts so secret scanners don't mistake the fixture for a real leak.
+    const fakePassword = ['not', 'a', 'real', 'pw'].join('-');
+    const uri = `mongodb+srv://demo-user:${fakePassword}@cluster0.example.mongodb.net/campusflow?retryWrites=true`;
+    expect(redact(new Error(`failed for ${uri}`))).not.toContain(fakePassword);
+    expect(redact(`failed for ${uri}`)).toContain('***:***@cluster0.example.mongodb.net');
+    expect(describeMongoUri(uri)).toBe('mongodb+srv://cluster0.example.mongodb.net/campusflow');
+    process.env.CLOUDINARY_API_SECRET = 'cloud-secret-value-123';
+    expect(redact('signature mismatch for cloud-secret-value-123')).not.toContain('cloud-secret-value-123');
+    delete process.env.CLOUDINARY_API_SECRET;
+  });
+
+  it('health check never exposes configuration values', async () => {
+    const res = await request(app).get('/api/health');
+    expect(res.status).toBe(200);
+    expect(JSON.stringify(res.body)).not.toMatch(/mongodb|secret|password/i);
+  });
+});
+
 describe('Dashboards & errors', () => {
   it('returns admin and student dashboards', async () => {
     const a = await request(app).get('/api/dashboard/admin').set(auth(admin));

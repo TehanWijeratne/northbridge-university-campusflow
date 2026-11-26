@@ -4,6 +4,7 @@ import * as auth from '../controllers/auth.controller';
 import * as complaints from '../controllers/complaint.controller';
 import * as dashboard from '../controllers/dashboard.controller';
 import * as facilities from '../controllers/facility.controller';
+import * as news from '../controllers/news.controller';
 import * as payments from '../controllers/payment.controller';
 import * as reservations from '../controllers/reservation.controller';
 import * as staff from '../controllers/staff.controller';
@@ -108,6 +109,15 @@ const dashboardRouter = Router();
 dashboardRouter.get('/admin', protect, adminOnly, dashboard.adminDashboard);
 dashboardRouter.get('/student', protect, authorize('student'), dashboard.studentDashboard);
 
+// ---------- News & Events ----------
+const newsRouter = Router();
+newsRouter.use(protect);
+newsRouter.get('/', news.listNews);
+newsRouter.get('/:id', news.getNews);
+newsRouter.post('/', adminOnly, upload.single('image'), validateBody(s.createNewsSchema), news.createNews);
+newsRouter.put('/:id', adminOnly, upload.single('image'), validateBody(s.updateNewsSchema), news.updateNews);
+newsRouter.delete('/:id', adminOnly, news.deleteNews);
+
 const userRouter = Router();
 userRouter.use(protect, adminOnly);
 userRouter.get('/', users.listUsers);
@@ -121,5 +131,6 @@ apiRouter.use('/staff', staffRouter);
 apiRouter.use('/payments', paymentRouter);
 apiRouter.use('/complaints', complaintRouter);
 apiRouter.use('/visitors', visitorRouter);
+apiRouter.use('/news', newsRouter);
 apiRouter.use('/dashboard', dashboardRouter);
 apiRouter.use('/users', userRouter);
