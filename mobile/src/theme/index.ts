@@ -1,46 +1,50 @@
 /**
  * CampusFlow design tokens - see DESIGN_SYSTEM.md.
- * Palette derived from the reference designs: deep university purple, lavender surfaces,
- * white rounded cards and a warm orange accent for highlights and progress.
+ * Clean blue & white palette with a fresh lime highlight used sparingly
+ * (active toggles, today markers, small accents).
  */
 export const colors = {
-  primary: '#5B2A86',
-  primaryDark: '#3F1C61',
-  primaryLight: '#7B4BAF',
-  primarySoft: '#EFE7F8',
-  primaryMuted: '#D9C8EC',
-  accent: '#F2994A',
-  accentSoft: '#FDEBDC',
+  primary: '#2563EB',
+  primaryDark: '#1E3A8A',
+  primaryLight: '#3B82F6',
+  primarySoft: '#EAF1FE',
+  primaryMuted: '#C7D8FB',
+  /** Lime highlight - use as a fill with dark text, never as text on white. */
+  accent: '#C6F135',
+  accentSoft: '#F2FBD5',
+  /** Readable (AA) text/icon colour that pairs with the lime highlight. */
+  accentInk: '#4D7C0F',
+  onAccent: '#0F172A',
 
-  background: '#F5F2FA',
+  background: '#F5F8FD',
   surface: '#FFFFFF',
-  surfaceAlt: '#FAF8FD',
-  border: '#E8E2F0',
-  divider: '#F0ECF5',
+  surfaceAlt: '#F8FAFD',
+  border: '#E2E8F0',
+  divider: '#EEF2F7',
 
-  text: '#1D1730',
-  textSecondary: '#5E5873',
-  textMuted: '#9A94AD',
+  text: '#0F172A',
+  textSecondary: '#475569',
+  textMuted: '#94A3B8',
   textOnPrimary: '#FFFFFF',
 
-  success: '#1F9D63',
-  successSoft: '#E3F6EC',
-  warning: '#D98A12',
-  warningSoft: '#FDF1DC',
-  danger: '#D93F4C',
-  dangerSoft: '#FCE7E9',
-  info: '#2F7DE1',
-  infoSoft: '#E4EFFC',
-  neutral: '#6F6A80',
-  neutralSoft: '#EEECF2',
+  success: '#16A34A',
+  successSoft: '#E6F6EC',
+  warning: '#D97706',
+  warningSoft: '#FEF3DC',
+  danger: '#DC2626',
+  dangerSoft: '#FDE8E8',
+  info: '#0891B2',
+  infoSoft: '#E0F4F9',
+  neutral: '#64748B',
+  neutralSoft: '#EEF1F5',
 
-  overlay: 'rgba(29, 23, 48, 0.45)',
+  overlay: 'rgba(15, 23, 42, 0.45)',
 } as const;
 
 export const gradients = {
-  primary: ['#7B4BAF', '#5B2A86', '#46206A'] as const,
-  welcome: ['#8A5BC0', '#6A36A0'] as const,
-  accent: ['#F6B26B', '#F2994A'] as const,
+  primary: ['#3B82F6', '#2563EB', '#1D4ED8'] as const,
+  welcome: ['#3B82F6', '#1D4ED8'] as const,
+  accent: ['#DDF98A', '#C6F135'] as const,
 };
 
 export const fonts = {
@@ -68,14 +72,14 @@ export const radius = { sm: 8, md: 12, lg: 16, xl: 20, pill: 999 } as const;
 
 export const shadow = {
   card: {
-    shadowColor: '#3F1C61',
+    shadowColor: '#1E3A8A',
     shadowOpacity: 0.07,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 4 },
     elevation: 2,
   },
   raised: {
-    shadowColor: '#3F1C61',
+    shadowColor: '#1E3A8A',
     shadowOpacity: 0.18,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 8 },
@@ -93,7 +97,7 @@ export const toneColors: Record<Tone, { fg: string; bg: string }> = {
   danger: { fg: colors.danger, bg: colors.dangerSoft },
   info: { fg: colors.info, bg: colors.infoSoft },
   neutral: { fg: colors.neutral, bg: colors.neutralSoft },
-  accent: { fg: '#C46A1C', bg: colors.accentSoft },
+  accent: { fg: colors.accentInk, bg: colors.accentSoft },
 };
 
 export const statusTone: Record<string, Tone> = {

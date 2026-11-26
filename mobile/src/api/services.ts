@@ -3,7 +3,7 @@
  */
 import { api, buildFormData, multipartConfig, request, type LocalImage } from './client';
 import type {
-  AdminDashboard, Availability, Complaint, Facility, Payment, PaymentSummary, Reservation, Staff,
+  AdminDashboard, Availability, Complaint, Facility, NewsItem, NewsType, Payment, PaymentSummary, Reservation, Staff,
   StudentDashboard, User, Visitor,
 } from './types';
 
@@ -116,6 +116,20 @@ export const visitorApi = {
   checkIn: (id: string) => request<Visitor>(api.patch(`/visitors/${id}/check-in`)),
   checkOut: (id: string) => request<Visitor>(api.patch(`/visitors/${id}/check-out`)),
   remove: (id: string) => request<null>(api.delete(`/visitors/${id}`)),
+};
+
+// ---------- Module 7: News & Events ----------
+export type NewsInput = Partial<Pick<NewsItem, 'type' | 'title' | 'summary' | 'content' | 'category' | 'eventDate' | 'startTime' | 'endTime' | 'location' | 'isPublished'>>;
+
+export const newsApi = {
+  list: (p?: { type?: NewsType; scope?: 'upcoming' | 'past'; search?: string; limit?: number }) =>
+    request<NewsItem[]>(api.get('/news', { params: clean(p) })),
+  get: (id: string) => request<NewsItem>(api.get(`/news/${id}`)),
+  create: async (data: NewsInput, image?: LocalImage | null) =>
+    request<NewsItem>(api.post('/news', await buildFormData(data, { image }), multipartConfig)),
+  update: async (id: string, data: NewsInput, image?: LocalImage | null) =>
+    request<NewsItem>(api.put(`/news/${id}`, await buildFormData(data, { image }), multipartConfig)),
+  remove: (id: string) => request<null>(api.delete(`/news/${id}`)),
 };
 
 // ---------- Dashboards & users ----------

@@ -1,23 +1,26 @@
-import { Link } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { toApiError } from '@/api/client';
-import { Logo } from '@/components/Brand';
-import { Header, Screen } from '@/components/ui/Screen';
+import { AuthShell } from '@/components/AuthShell';
+import { AuthHero, AuthSwitch, Checkbox } from '@/components/AuthParts';
 import { TextField } from '@/components/ui/forms';
 import { Banner, Button, Segmented } from '@/components/ui/primitives';
+import { API_CONFIG_PROBLEM, BRAND } from '@/config';
 import { useAuth } from '@/context/AuthContext';
 import { useFeedback } from '@/context/FeedbackContext';
 import { hasErrors, rules, validate } from '@/lib/validation';
-import { colors, spacing, type } from '@/theme';
+import { colors, fonts, spacing, type } from '@/theme';
 
 type Portal = 'student' | 'admin';
 
 export default function Login() {
+  const router = useRouter();
   const { signIn } = useAuth();
-  const { toast } = useFeedback();
+  const { toast, confirm } = useFeedback();
   const [portal, setPortal] = useState<Portal>('student');
   const [values, setValues] = useState({ email: '', password: '' });
+  const [remember, setRemember] = useState(true);
   const [errors, setErrors] = useState<Partial<Record<keyof typeof values, string>>>({});
   const [formError, setFormError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -34,7 +37,7 @@ export default function Login() {
     if (hasErrors(errs)) return;
     setLoading(true);
     try {
-      const user = await signIn(values.email.trim(), values.password);
+      const user = await signIn(values.email.trim(), values.password, remember);
       if (user.role !== portal) toast(`Signed in as ${user.role === 'admin' ? 'an administrator' : 'a student'}`, 'info');
       else toast(`Welcome back, ${user.name.split(' ')[0]}!`);
       // Navigation happens automatically: the Stack.Protected guards react to the new user.
@@ -47,18 +50,22 @@ export default function Login() {
     }
   };
 
+  // There is no self-service reset (that needs an email service), so explain the real process.
+  const forgot = () =>
+    confirm({
+      title: 'Forgot your password?',
+      message: `Password resets are handled by the Northbridge IT Service Desk. Visit the desk in the Library foyer or email ${BRAND.supportEmail} with your student ID.`,
+      confirmText: 'Got it',
+      cancelText: 'Close',
+    });
+
+  // Development only: fills a demo email. Passwords are never stored in the app (see README > Demo accounts).
   const fillDemo = () =>
-    setValues(portal === 'admin'
-      ? { email: 'admin@northbridge.edu', password: 'Admin@12345' }
-      : { email: 'peter.jackson@student.northbridge.edu', password: 'Student@123' });
+    setValues((v) => ({ ...v, email: portal === 'admin' ? 'admin@northbridge.edu' : 'peter.jackson@student.northbridge.edu' }));
 
   return (
-    <Screen header={<Header title="" />} contentStyle={{ paddingTop: 0 }}>
-      <View style={{ alignItems: 'center', gap: spacing.md, marginBottom: spacing.sm }}>
-        <Logo size={64} />
-        <Text style={[type.h1, { textAlign: 'center' }]}>Welcome back</Text>
-        <Text style={[type.small, { textAlign: 'center' }]}>Sign in to CampusFlow with your Northbridge account</Text>
-      </View>
+    <AuthShell>
+      <AuthHero title="Welcome Back" subtitle="Sign in to access your CampusFlow account" />
 
       <Segmented
         value={portal}
@@ -67,10 +74,10 @@ export default function Login() {
       />
 
       <View style={styles.form}>
+        {!!API_CONFIG_PROBLEM && <Banner tone="warning" icon="warning-outline" text={API_CONFIG_PROBLEM} />}
         {!!formError && <Banner tone="danger" icon="alert-circle" text={formError} />}
         <TextField
           label="University email"
-          icon="mail-outline"
           placeholder={portal === 'admin' ? 'name@northbridge.edu' : 'name@student.northbridge.edu'}
           value={values.email}
           onChangeText={set('email')}
@@ -82,7 +89,6 @@ export default function Login() {
         />
         <TextField
           label="Password"
-          icon="lock-closed-outline"
           placeholder="Enter your password"
           value={values.password}
           onChangeText={set('password')}
@@ -93,28 +99,37 @@ export default function Login() {
           onSubmitEditing={submit}
           returnKeyType="go"
         />
-        <Button title={portal === 'admin' ? 'Sign in to admin console' : 'Sign in'} onPress={submit} loading={loading} />
-        {__DEV__ && (
-          <Pressable onPress={fillDemo} style={{ alignSelf: 'center' }} accessibilityRole="button">
-            <Text style={[type.smallMedium, { color: colors.primary }]}>Use demo {portal} account</Text>
+        <View style={styles.row}>
+          <Checkbox checked={remember} onChange={setRemember} label="Remember me" />
+          <Pressable onPress={forgot} hitSlop={8} accessibilityRole="button">
+            <Text style={styles.forgot}>Forgot password?</Text>
           </Pressable>
-        )}
+        </View>
       </View>
 
-      {portal === 'student' ? (
-        <Text style={[type.small, { textAlign: 'center' }]}>
-          New to Northbridge?{' '}
-          <Link href="/register" replace style={{ color: colors.primary, fontFamily: 'Poppins_600SemiBold' }}>Create an account</Link>
-        </Text>
-      ) : (
-        <Text style={[type.small, { textAlign: 'center' }]}>
-          Administrator accounts are issued by Northbridge IT Services.
-        </Text>
+      <Button title={portal === 'admin' ? 'Sign in to admin console' : 'Log In'} onPress={submit} loading={loading} />
+
+      {__DEV__ && (
+        <Pressable onPress={fillDemo} style={styles.demo} accessibilityRole="button">
+          <Text style={[type.smallMedium, { color: colors.accentInk }]}>Fill demo {portal} email</Text>
+        </Pressable>
       )}
-    </Screen>
+
+      <View style={styles.bottom}>
+        {portal === 'student' ? (
+          <AuthSwitch text="Don't have an account?" action="Sign Up" onPress={() => router.replace('/register')} />
+        ) : (
+          <Text style={[type.small, { textAlign: 'center' }]}>Administrator accounts are issued by Northbridge IT Services.</Text>
+        )}
+      </View>
+    </AuthShell>
   );
 }
 
 const styles = StyleSheet.create({
   form: { gap: spacing.lg },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  forgot: { fontFamily: fonts.medium, fontSize: 13, color: colors.primary },
+  demo: { alignSelf: 'center', backgroundColor: colors.accentSoft, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999, marginTop: -spacing.sm },
+  bottom: { flex: 1, justifyContent: 'flex-end', paddingBottom: spacing.lg },
 });

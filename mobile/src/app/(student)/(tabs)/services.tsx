@@ -32,7 +32,8 @@ export default function Services() {
     {
       title: 'Campus',
       items: [
-        { icon: 'wallet-outline', title: 'Payments', subtitle: 'Fees, fines and booking charges', href: '/payments', tint: '#C46A1C', bg: colors.accentSoft },
+        { icon: 'newspaper-outline', title: 'News & events', subtitle: 'Campus news, talks and activities', href: '/news', tint: colors.primary, bg: colors.primarySoft },
+        { icon: 'wallet-outline', title: 'Payments', subtitle: 'Fees, fines and booking charges', href: '/payments', tint: colors.accentInk, bg: colors.accentSoft },
         { icon: 'people-outline', title: 'Staff directory', subtitle: 'Find staff and departments', href: '/directory', tint: colors.primary, bg: colors.primarySoft },
       ],
     },

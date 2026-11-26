@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { Complaint, Facility, Payment, Reservation, Staff, Visitor } from '@/api/types';
 import { formatDate, formatMoney, formatTime, relativeDay, timeAgo } from '@/lib/format';
-import { colors, fonts, radius, shadow, spacing, type } from '@/theme';
+import { colors, fonts, gradients, radius, shadow, spacing, type } from '@/theme';
 import { Avatar, Badge, Card, type IconName } from './ui/primitives';
 
 export const categoryIcon: Record<string, IconName> = {
@@ -28,7 +28,7 @@ export function FacilityImage({ facility, style, rounded = radius.lg }: { facili
     );
   }
   return (
-    <LinearGradient colors={['#8A5BC0', '#5B2A86']} style={[{ borderRadius: rounded, alignItems: 'center', justifyContent: 'center' }, style]}>
+    <LinearGradient colors={gradients.welcome} style={[{ borderRadius: rounded, alignItems: 'center', justifyContent: 'center' }, style]}>
       <Ionicons name={categoryIcon[facility.category] ?? 'business-outline'} size={32} color="rgba(255,255,255,0.85)" />
     </LinearGradient>
   );
@@ -46,7 +46,7 @@ export function FacilityCard({ facility, onPress }: { facility: Facility; onPres
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
           <Text style={[type.h3, { flex: 1 }]} numberOfLines={1}>{facility.name}</Text>
           {facility.hourlyRate > 0 ? (
-            <Text style={[type.smallMedium, { color: colors.accent }]}>{formatMoney(facility.hourlyRate)}/h</Text>
+            <Text style={[type.smallMedium, { color: colors.primary }]}>{formatMoney(facility.hourlyRate)}/h</Text>
           ) : (
             <Text style={[type.smallMedium, { color: colors.success }]}>Free</Text>
           )}
@@ -84,7 +84,8 @@ export function Meta({ icon, text, color = colors.textSecondary }: { icon: IconN
 }
 
 /** Reservation as a timeline entry: time on the left, card on the right (reference: Calendar & Events). */
-export function ReservationTimelineItem({ reservation, onPress, last, showUser }: { reservation: Reservation; onPress: () => void; last?: boolean; showUser?: boolean }) {
+/** `showDay` adds the day (Today / Tomorrow / Sat 28 Nov) above the time when a list spans several days. */
+export function ReservationTimelineItem({ reservation, onPress, last, showUser, showDay }: { reservation: Reservation; onPress: () => void; last?: boolean; showUser?: boolean; showDay?: boolean }) {
   const active = reservation.status === 'Approved' || reservation.status === 'Pending';
   return (
     <View style={styles.timelineRow}>
@@ -93,6 +94,7 @@ export function ReservationTimelineItem({ reservation, onPress, last, showUser }
         {!last && <View style={styles.timelineLine} />}
       </View>
       <View style={styles.timelineTime}>
+        {showDay && <Text style={[type.caption, { color: colors.primary, fontFamily: fonts.semibold }]} numberOfLines={1}>{relativeDay(reservation.date)}</Text>}
         <Text style={[type.h3, { fontSize: 14 }]}>{formatTime(reservation.startTime)}</Text>
         <Text style={type.caption}>to {formatTime(reservation.endTime)}</Text>
       </View>
@@ -163,7 +165,7 @@ export function ComplaintCard({ complaint, onPress, showUser }: { complaint: Com
     <Card onPress={onPress} style={{ gap: spacing.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
         <View style={[styles.squareIcon, { width: 34, height: 34, backgroundColor: isMaint ? colors.infoSoft : colors.accentSoft }]}>
-          <Ionicons name={isMaint ? 'construct-outline' : 'chatbubble-ellipses-outline'} size={17} color={isMaint ? colors.info : '#C46A1C'} />
+          <Ionicons name={isMaint ? 'construct-outline' : 'chatbubble-ellipses-outline'} size={17} color={isMaint ? colors.info : colors.accentInk} />
         </View>
         <Text style={[type.caption, { flex: 1 }]}>{complaint.ticketNo} · {complaint.category}</Text>
         <Text style={type.caption}>{timeAgo(complaint.createdAt)}</Text>
@@ -221,7 +223,7 @@ const styles = StyleSheet.create({
   timelineLeft: { width: 18, alignItems: 'center', paddingTop: 22 },
   timelineDot: { width: 12, height: 12, borderRadius: 6 },
   timelineLine: { flex: 1, width: 2, backgroundColor: colors.border, marginTop: 4 },
-  timelineTime: { width: 70, paddingTop: 16, paddingLeft: 6 },
+  timelineTime: { width: 82, paddingTop: 16, paddingLeft: 6 },
   timelineCard: {
     flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface, borderRadius: radius.md,
     padding: spacing.md, paddingLeft: spacing.lg, marginBottom: spacing.md, overflow: 'hidden', ...shadow.card,

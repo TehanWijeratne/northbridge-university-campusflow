@@ -1,13 +1,15 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
+import { dashboardApi } from '@/api/services';
 import { StyleSheet, Text, View } from 'react-native';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { Screen } from '@/components/ui/Screen';
 import { Avatar, Badge, Card, ListRow } from '@/components/ui/primitives';
-import { API_URL, BRAND } from '@/config';
+import { API_MODE, API_URL, BRAND } from '@/config';
 import { useAuth } from '@/context/AuthContext';
 import { useFeedback } from '@/context/FeedbackContext';
-import { formatDate } from '@/lib/format';
+import { useApi } from '@/hooks/useApi';
+import { compactMoney, formatDate } from '@/lib/format';
 import { colors, fonts, gradients, radius, spacing, type } from '@/theme';
 
 /** Profile & settings - shared by students and administrators. */
@@ -15,8 +17,25 @@ export default function ProfileScreen() {
   const router = useRouter();
   const { user, signOut } = useAuth();
   const { confirm, toast } = useFeedback();
+  const isAdmin = user?.role === 'admin';
+  // Stats strip under the hero (reference: credits / GPA / year row)
+  const stats = useApi(async () => {
+    if (isAdmin) {
+      const d = await dashboardApi.admin();
+      return [
+        { value: String(d.counts.pendingReservations), label: 'Pending bookings' },
+        { value: String(d.counts.openComplaints), label: 'Open requests' },
+        { value: String(d.counts.visitorsToday), label: 'Visitors today' },
+      ];
+    }
+    const d = await dashboardApi.student();
+    return [
+      { value: String(d.counts.totalBookings), label: 'Total bookings' },
+      { value: String(d.counts.openRequests), label: 'Open requests' },
+      { value: compactMoney(d.paymentsDue.total), label: 'Payments due' },
+    ];
+  }, [isAdmin]);
   if (!user) return null;
-  const isAdmin = user.role === 'admin';
 
   const logout = async () => {
     const { ok } = await confirm({ title: 'Sign out?', message: 'You will need to sign in again to use CampusFlow.', confirmText: 'Sign out' });
@@ -33,6 +52,15 @@ export default function ProfileScreen() {
         <Text style={styles.email}>{user.email}</Text>
         <Badge label={isAdmin ? 'Administrator' : `Student · ${user.studentId ?? ''}`} tone="accent" icon={isAdmin ? 'shield-checkmark' : 'school'} style={{ alignSelf: 'center', marginTop: spacing.sm }} />
       </LinearGradient>
+
+      <View style={styles.stats}>
+        {(stats.data ?? [{ value: '–', label: 'Loading' }, { value: '–', label: '' }, { value: '–', label: '' }]).map((st, n) => (
+          <View key={n} style={[styles.stat, n > 0 && styles.statDivider]}>
+            <Text style={styles.statValue}>{st.value}</Text>
+            <Text style={type.caption}>{st.label}</Text>
+          </View>
+        ))}
+      </View>
 
       <View>
         <Text style={[type.h3, { marginBottom: spacing.sm }]}>Account</Text>
@@ -55,7 +83,7 @@ export default function ProfileScreen() {
         <Text style={[type.h3, { marginBottom: spacing.sm }]}>Support</Text>
         <Card padded={false}>
           <ListRow icon="help-buoy-outline" title="Help & support" subtitle={BRAND.supportEmail} />
-          <ListRow icon="server-outline" title="Connected server" subtitle={API_URL} last />
+          <ListRow icon="server-outline" title={`Connected server (${API_MODE})`} subtitle={API_URL || 'Not configured'} last />
         </Card>
       </View>
 
@@ -70,6 +98,10 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   hero: { borderRadius: radius.xl, padding: spacing.xl, alignItems: 'center' },
+  stats: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radius.lg, paddingVertical: spacing.md, marginTop: -spacing.xs, borderWidth: 1, borderColor: colors.divider },
+  stat: { flex: 1, alignItems: 'center', gap: 2 },
+  statDivider: { borderLeftWidth: 1, borderLeftColor: colors.divider },
+  statValue: { fontFamily: fonts.bold, fontSize: 18, color: colors.primary },
   avatar: { borderWidth: 3, borderColor: 'rgba(255,255,255,0.6)' },
   name: { color: '#fff', fontFamily: fonts.semibold, fontSize: 20, marginTop: spacing.md },
   email: { color: 'rgba(255,255,255,0.8)', fontFamily: fonts.regular, fontSize: 13 },

@@ -46,7 +46,7 @@ export default function PaymentsScreen() {
           <View style={styles.summary}>
             <SummaryCell label={isAdmin ? 'Collected' : 'Paid'} value={s ? compactMoney(s.paid.total) : '—'} color={colors.success} />
             <View style={styles.divider} />
-            <SummaryCell label="Outstanding" value={s ? compactMoney(s.outstanding) : '—'} color={colors.accent} />
+            <SummaryCell label="Outstanding" value={s ? compactMoney(s.outstanding) : '—'} color={colors.warning} />
             <View style={styles.divider} />
             <SummaryCell label="Overdue" value={s ? compactMoney(s.overdue.total) : '—'} color={colors.danger} />
           </View>

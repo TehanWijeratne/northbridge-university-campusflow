@@ -26,15 +26,17 @@ export default function Manage() {
       items: [
         { icon: 'construct-outline', title: 'Maintenance & complaints', subtitle: 'Review, assign and respond', href: '/admin/requests', tint: colors.info, bg: colors.infoSoft, badge: c?.openComplaints },
         { icon: 'id-card-outline', title: 'Visitor desk', subtitle: 'Approvals, check-in & check-out', href: '/admin/visitors', tint: colors.success, bg: colors.successSoft, badge: c?.pendingVisitors },
-        { icon: 'wallet-outline', title: 'Payments', subtitle: 'Fees, fines & booking charges', href: '/admin/payments', tint: '#C46A1C', bg: colors.accentSoft },
+        { icon: 'wallet-outline', title: 'Payments', subtitle: 'Fees, fines & booking charges', href: '/admin/payments', tint: colors.accentInk, bg: colors.accentSoft },
+        { icon: 'newspaper-outline', title: 'News & events', subtitle: 'Publish campus news and events', href: '/admin/news', tint: colors.primary, bg: colors.primarySoft },
       ],
     },
     {
       title: 'Create',
       items: [
+        { icon: 'megaphone-outline', title: 'New post or event', subtitle: 'Share news with students', href: '/admin/news-form', tint: colors.primary, bg: colors.primarySoft },
         { icon: 'add-circle-outline', title: 'New facility', subtitle: 'Add a bookable space', href: '/admin/facility-form', tint: colors.primary, bg: colors.primarySoft },
         { icon: 'person-add-outline', title: 'New staff member', subtitle: 'Add to the directory', href: '/admin/staff-form', tint: colors.primary, bg: colors.primarySoft },
-        { icon: 'receipt-outline', title: 'New payment record', subtitle: 'Bill a student', href: '/admin/payment-form', tint: '#C46A1C', bg: colors.accentSoft },
+        { icon: 'receipt-outline', title: 'New payment record', subtitle: 'Bill a student', href: '/admin/payment-form', tint: colors.accentInk, bg: colors.accentSoft },
         { icon: 'person-add-outline', title: 'Register a visitor', subtitle: 'Pre-approved visit', href: '/admin/visitor-form', tint: colors.success, bg: colors.successSoft },
       ],
     },

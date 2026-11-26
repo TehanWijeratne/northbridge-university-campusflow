@@ -1,9 +1,11 @@
 import { Tabs } from 'expo-router';
-import { tabIcon, tabScreenOptions } from '@/components/TabBar';
+import { useTabLayout } from '@/components/AppTabs';
+import { tabIcon } from '@/components/TabBar';
 
 export default function AdminTabs() {
+  const layout = useTabLayout();
   return (
-    <Tabs screenOptions={tabScreenOptions}>
+    <Tabs {...layout}>
       <Tabs.Screen name="index" options={{ title: 'Dashboard', tabBarIcon: tabIcon('speedometer-outline', 'speedometer') }} />
       <Tabs.Screen name="facilities" options={{ title: 'Facilities', tabBarIcon: tabIcon('business-outline', 'business') }} />
       <Tabs.Screen name="bookings" options={{ title: 'Bookings', tabBarIcon: tabIcon('calendar-outline', 'calendar') }} />

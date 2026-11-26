@@ -122,7 +122,7 @@ function BookingForm({ facility, existing, initialDate }: { facility: Facility; 
           {start !== null && (
             <View style={styles.summary}>
               <Text style={type.small}>{formatDate(date, { weekday: true })} · {formatTime(hhmm(start))}–{formatTime(hhmm(start + duration))}</Text>
-              <Text style={[type.h3, { color: cost ? colors.accent : colors.success }]}>{cost ? formatMoney(cost) : 'Free'}</Text>
+              <Text style={[type.h3, { color: cost ? colors.primary : colors.success }]}>{cost ? formatMoney(cost) : 'Free'}</Text>
             </View>
           )}
           <Button title={editing ? 'Save changes' : 'Request booking'} icon="paper-plane-outline" onPress={submit} loading={saving} />

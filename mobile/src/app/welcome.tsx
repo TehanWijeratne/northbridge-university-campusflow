@@ -5,9 +5,11 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AuthShell } from '@/components/AuthShell';
 import { Logo, Wordmark } from '@/components/Brand';
 import { Button } from '@/components/ui/primitives';
 import { BRAND } from '@/config';
+import { useResponsive } from '@/lib/layout';
 import { colors, fonts, spacing, type } from '@/theme';
 
 const FEATURES = [
@@ -20,11 +22,39 @@ const FEATURES = [
 /** Branded splash / onboarding screen shown to signed-out users. */
 export default function Welcome() {
   const router = useRouter();
+  const { wide } = useResponsive();
+
+  // Tablet / desktop: same split layout as sign-in, with the intro on the left.
+  if (wide) {
+    return (
+      <AuthShell back={false}>
+        <View style={{ gap: spacing.sm }}>
+          <Text style={styles.eyebrow}>{BRAND.university.toUpperCase()} · {BRAND.campus.toUpperCase()}</Text>
+          <Text style={[type.display, { fontSize: 34, lineHeight: 42 }]}>Welcome to CampusFlow</Text>
+          <Text style={[type.body, { color: colors.textSecondary }]}>CampusFlow brings bookings, maintenance, payments and visitors together in one place.</Text>
+        </View>
+        <View style={{ gap: spacing.md }}>
+          {FEATURES.map((f) => (
+            <View key={f.text} style={styles.feature}>
+              <View style={[styles.featureIcon, { backgroundColor: colors.primarySoft }]}><Ionicons name={f.icon} size={17} color={colors.primary} /></View>
+              <Text style={[styles.featureText, { color: colors.text }]}>{f.text}</Text>
+            </View>
+          ))}
+        </View>
+        <View style={{ gap: spacing.sm }}>
+          <Button title="Sign in" onPress={() => router.push('/login')} icon="log-in-outline" />
+          <Button title="Create a student account" onPress={() => router.push('/register')} variant="outline" />
+        </View>
+        <Text style={[type.small, { textAlign: 'center' }]}>Staff & administrators sign in with their university account.</Text>
+      </AuthShell>
+    );
+  }
+
   return (
-    <View style={{ flex: 1, backgroundColor: colors.primaryDark }}>
+    <View style={{ flex: 1, backgroundColor: '#0F235F' }}>
       <StatusBar style="light" />
       <Image source={{ uri: BRAND.campusImage }} style={StyleSheet.absoluteFill} contentFit="cover" transition={400} accessibilityLabel="Northbridge University campus" />
-      <LinearGradient colors={['rgba(63,28,97,0.35)', 'rgba(63,28,97,0.85)', '#3F1C61']} locations={[0, 0.45, 0.75]} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['rgba(15,35,95,0.30)', 'rgba(15,35,95,0.82)', '#0F235F']} locations={[0, 0.45, 0.75]} style={StyleSheet.absoluteFill} />
       <SafeAreaView style={styles.safe}>
         <View style={styles.top}>
           <Logo size={54} inverted />
@@ -47,7 +77,7 @@ export default function Welcome() {
           </View>
           <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
             <Button title="Sign in" onPress={() => router.push('/login')} variant="accent" icon="log-in-outline" />
-            <Button title="Create a student account" onPress={() => router.push('/register')} variant="outline" style={styles.ghostBtn} />
+            <Button title="Create a student account" onPress={() => router.push('/register')} variant="outline" tint="#FFFFFF" style={styles.ghostBtn} />
           </View>
           <Text style={styles.footnote}>Staff & administrators sign in with their university account.</Text>
         </View>
@@ -57,6 +87,7 @@ export default function Welcome() {
 }
 
 const styles = StyleSheet.create({
+  eyebrow: { fontFamily: fonts.semibold, fontSize: 12, letterSpacing: 1.2, color: colors.primary },
   safe: { flex: 1, justifyContent: 'space-between', padding: spacing.xxl },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   uni: { color: '#fff', fontFamily: fonts.bold, fontSize: 13, letterSpacing: 1.2 },

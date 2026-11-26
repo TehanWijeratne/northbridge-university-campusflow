@@ -121,7 +121,7 @@ export default function ReservationDetail() {
           <ListRow
             icon="wallet-outline"
             iconBg={colors.accentSoft}
-            iconColor="#C46A1C"
+            iconColor={colors.accentInk}
             title={`Booking fee · ${formatMoney(r.payment.amount, r.payment.currency)}`}
             subtitle={r.payment.reference}
             right={<Badge label={r.payment.status} />}

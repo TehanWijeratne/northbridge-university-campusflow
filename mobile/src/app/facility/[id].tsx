@@ -164,6 +164,6 @@ const styles = StyleSheet.create({
   heroSub: { color: 'rgba(255,255,255,0.85)', fontFamily: fonts.regular, fontSize: 13 },
   body: { padding: spacing.lg, gap: spacing.lg },
   statRow: { flexDirection: 'row', gap: spacing.sm, marginTop: -spacing.xxxl, },
-  stat: { flex: 1, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, alignItems: 'center', shadowColor: '#3F1C61', shadowOpacity: 0.1, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
+  stat: { flex: 1, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, alignItems: 'center', shadowColor: colors.primaryDark, shadowOpacity: 0.1, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
   slot: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.surface, padding: spacing.md, borderRadius: radius.md },
 });

@@ -7,15 +7,15 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, spacing, type } from '@/theme';
 
-/** Page wrapper: safe area, lavender background, optional scroll + pull-to-refresh, keyboard handling. */
+/** Page wrapper: safe area, light blue-white background, optional scroll + pull-to-refresh, keyboard handling. */
 export function Screen({
-  children, scroll = true, refreshing, onRefresh, contentStyle, header, footer, edges = ['top'],
+  children, scroll = true, refreshing, onRefresh, contentStyle, header, footer, edges = ['top'], bg,
 }: {
   children: ReactNode; scroll?: boolean; refreshing?: boolean; onRefresh?: () => void; contentStyle?: StyleProp<ViewStyle>;
-  header?: ReactNode; footer?: ReactNode; edges?: ('top' | 'bottom')[];
+  header?: ReactNode; footer?: ReactNode; edges?: ('top' | 'bottom')[]; bg?: string;
 }) {
   return (
-    <SafeAreaView style={styles.root} edges={edges}>
+    <SafeAreaView style={[styles.root, bg ? { backgroundColor: bg } : null]} edges={edges}>
       {header}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {scroll ? (

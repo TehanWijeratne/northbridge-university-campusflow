@@ -179,6 +179,26 @@ export const DEPARTMENTS = [
 export const PAYMENT_TYPES = ['Tuition', 'Facility Booking', 'Library Fine', 'Accommodation', 'Exam Fee', 'Other'];
 export const PAYMENT_STATUSES = ['Pending', 'Paid', 'Overdue', 'Refunded'];
 export const PAYMENT_METHODS = ['Card', 'Bank Transfer', 'Cash', 'Scholarship'];
+// Module 7 - News & Events
+export type NewsType = 'News' | 'Event';
+export interface NewsItem {
+  _id: string;
+  type: NewsType;
+  title: string;
+  summary: string;
+  content: string;
+  category: string;
+  image?: FileRef;
+  eventDate?: string;
+  startTime?: string;
+  endTime?: string;
+  location?: string;
+  isPublished: boolean;
+  createdBy?: { _id: string; name: string };
+  createdAt: string;
+}
+export const NEWS_CATEGORIES = ['Campus', 'Academic', 'Sports', 'Clubs & Societies', 'Careers', 'Wellbeing'];
+
 export const COMPLAINT_CATEGORIES = ['Electrical', 'Plumbing', 'IT & Network', 'Furniture', 'Cleaning', 'Safety', 'Noise', 'Academic', 'Other'];
 export const COMPLAINT_STATUSES: ComplaintStatus[] = ['Submitted', 'Under Review', 'In Progress', 'Resolved', 'Rejected'];
 export const FACULTIES = ['Faculty of Computing', 'Business School', 'Faculty of Engineering', 'Faculty of Humanities & Sciences'];

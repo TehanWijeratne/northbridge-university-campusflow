@@ -5,15 +5,20 @@ import type { User } from '@/api/types';
 import { tokenStorage } from '@/lib/storage';
 
 const TOKEN_KEY = 'campusflow.token';
+const ONBOARDED_KEY = 'campusflow.onboarded';
 
 interface AuthState {
   user: User | null;
   initialising: boolean;
-  signIn: (email: string, password: string) => Promise<User>;
+  /** `remember: false` keeps the session in memory only (signed out when the app is closed). */
+  signIn: (email: string, password: string, remember?: boolean) => Promise<User>;
   signUp: (body: Parameters<typeof authApi.register>[0]) => Promise<User>;
   signOut: () => Promise<void>;
   setUser: (u: User) => void;
-  applyAuth: (r: AuthResult) => Promise<void>;
+  /** Whether this device has seen the intro carousel. */
+  onboarded: boolean;
+  completeOnboarding: () => Promise<void>;
+  applyAuth: (r: AuthResult, remember?: boolean) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -21,6 +26,7 @@ const AuthContext = createContext<AuthState | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [initialising, setInitialising] = useState(true);
+  const [onboarded, setOnboarded] = useState(false);
 
   const clear = useCallback(async () => {
     setAuthToken(null);
@@ -33,6 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUnauthorizedHandler(() => void clear());
     (async () => {
       try {
+        setOnboarded((await tokenStorage.get(ONBOARDED_KEY)) === '1');
         const token = await tokenStorage.get(TOKEN_KEY);
         if (token) {
           setAuthToken(token);
@@ -48,15 +55,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => setUnauthorizedHandler(null);
   }, [clear]);
 
-  const applyAuth = useCallback(async ({ token, user: u }: AuthResult) => {
+  const applyAuth = useCallback(async ({ token, user: u }: AuthResult, remember = true) => {
     setAuthToken(token);
-    await tokenStorage.set(TOKEN_KEY, token);
+    if (remember) await tokenStorage.set(TOKEN_KEY, token);
+    else await tokenStorage.remove(TOKEN_KEY);
     setUser(u);
   }, []);
 
-  const signIn = useCallback(async (email: string, password: string) => {
+  const signIn = useCallback(async (email: string, password: string, remember = true) => {
     const r = await authApi.login(email, password);
-    await applyAuth(r);
+    await applyAuth(r, remember);
     return r.user;
   }, [applyAuth]);
 
@@ -71,9 +79,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await clear();
   }, [clear]);
 
+  const completeOnboarding = useCallback(async () => {
+    setOnboarded(true);
+    await tokenStorage.set(ONBOARDED_KEY, '1');
+  }, []);
+
   const value = useMemo(
-    () => ({ user, initialising, signIn, signUp, signOut, setUser, applyAuth }),
-    [user, initialising, signIn, signUp, signOut, applyAuth],
+    () => ({ user, initialising, signIn, signUp, signOut, setUser, applyAuth, onboarded, completeOnboarding }),
+    [user, initialising, signIn, signUp, signOut, applyAuth, onboarded, completeOnboarding],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

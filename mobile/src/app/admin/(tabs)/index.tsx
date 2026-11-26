@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { dashboardApi } from '@/api/services';
 import { Logo } from '@/components/Brand';
+import { useResponsive } from '@/lib/layout';
 import { FacilityImage } from '@/components/cards';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { Screen } from '@/components/ui/Screen';
@@ -19,12 +20,13 @@ export default function AdminDashboard() {
   const { user } = useAuth();
   const { data, loading, error, refreshing, refresh, reload } = useApi(() => dashboardApi.admin());
 
+  const { wide } = useResponsive();
   const pendingTotal = data ? data.counts.pendingReservations + data.counts.pendingVisitors : 0;
 
   return (
     <Screen refreshing={refreshing} onRefresh={refresh} contentStyle={{ paddingBottom: TAB_BAR_SPACE, gap: spacing.xl }}>
       <View style={styles.topBar}>
-        <Logo size={40} />
+        {!wide && <Logo size={40} />}
         <View style={{ flex: 1 }}>
           <Text style={type.caption}>{greeting()}, {user?.name.split(' ')[0]}</Text>
           <Text style={type.h3}>Admin console</Text>
@@ -41,7 +43,7 @@ export default function AdminDashboard() {
         <ErrorState message={error?.message ?? 'Unknown error'} onRetry={reload} />
       ) : (
         <>
-          {/* Hero: money + to-do (orange accent from the second reference) */}
+          {/* Hero: money + to-do (lime highlight for the overdue figure) */}
           <LinearGradient colors={gradients.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
             <View style={styles.heroCircle} />
             <Text style={styles.heroLabel}>Fees collected</Text>
@@ -56,13 +58,16 @@ export default function AdminDashboard() {
             </Pressable>
           </LinearGradient>
 
-          <View style={styles.grid}>
+          {/* 2x2 on phones, one row of four on desktop */}
+          <View style={wide ? styles.grid : { gap: spacing.md }}>
+          <View style={[styles.grid, wide && { flex: 1 }]}>
             <StatTile icon="calendar" label="Pending bookings" value={data.counts.pendingReservations} tone="warning" hint={`${data.counts.todaysReservations} approved today`} onPress={() => router.push('/admin/bookings')} />
             <StatTile icon="construct" label="Open requests" value={data.counts.openComplaints} tone="info" hint={data.counts.highPriority ? `${data.counts.highPriority} high priority` : 'No urgent issues'} onPress={() => router.push('/admin/requests')} />
           </View>
-          <View style={styles.grid}>
+          <View style={[styles.grid, wide && { flex: 1 }]}>
             <StatTile icon="id-card" label="Visitors today" value={data.counts.visitorsToday} tone="success" hint={`${data.counts.visitorsOnCampus} on campus now`} onPress={() => router.push('/admin/visitors')} />
             <StatTile icon="business" label="Facilities open" value={`${data.counts.availableFacilities}/${data.counts.facilities}`} tone="primary" hint={`${data.counts.students} students · ${data.counts.staff} staff`} onPress={() => router.push('/admin/facilities')} />
+          </View>
           </View>
 
           {/* 7-day booking load */}
@@ -100,7 +105,7 @@ export default function AdminDashboard() {
                 {data.recentComplaints.map((c, i) => (
                   <Pressable key={c._id} onPress={() => router.push(`/request/${c._id}`)} style={({ pressed }) => [styles.row, i > 0 && styles.rowBorder, pressed && { backgroundColor: colors.surfaceAlt }]} accessibilityRole="button">
                     <View style={[styles.reqIcon, { backgroundColor: c.type === 'Maintenance' ? colors.infoSoft : colors.accentSoft }]}>
-                      <Ionicons name={c.type === 'Maintenance' ? 'construct-outline' : 'chatbubble-ellipses-outline'} size={18} color={c.type === 'Maintenance' ? colors.info : '#C46A1C'} />
+                      <Ionicons name={c.type === 'Maintenance' ? 'construct-outline' : 'chatbubble-ellipses-outline'} size={18} color={c.type === 'Maintenance' ? colors.info : colors.accentInk} />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={type.bodyMedium} numberOfLines={1}>{c.title}</Text>
@@ -122,7 +127,7 @@ function HeroStat({ label, value, accent }: { label: string; value: string; acce
   return (
     <View>
       <Text style={styles.heroStatLabel}>{label}</Text>
-      <Text style={[styles.heroStatValue, accent && { color: '#FFC58F' }]}>{value}</Text>
+      <Text style={[styles.heroStatValue, accent && { color: colors.accent }]}>{value}</Text>
     </View>
   );
 }
@@ -138,7 +143,7 @@ function WeekChart({ days }: { days: { date: string; count: number }[] }) {
           <View style={styles.chartTrack}>
             <View style={[styles.chartBar, { height: `${(d.count / max) * 100}%`, backgroundColor: i === 0 ? colors.accent : colors.primary }]} />
           </View>
-          <Text style={[type.caption, i === 0 && { color: colors.accent, fontFamily: fonts.semibold }]}>{i === 0 ? 'Today' : dayShort(fromISODate(d.date))}</Text>
+          <Text style={[type.caption, i === 0 && { color: colors.primary, fontFamily: fonts.semibold }]}>{i === 0 ? 'Today' : dayShort(fromISODate(d.date))}</Text>
         </View>
       ))}
     </View>

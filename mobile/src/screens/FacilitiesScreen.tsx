@@ -11,6 +11,7 @@ import { TextField } from '@/components/ui/forms';
 import { Button, ChipRow, EmptyState, ErrorState, LoadingState } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
 import { useApi, useDebounced } from '@/hooks/useApi';
+import { useResponsive } from '@/lib/layout';
 import { colors, spacing } from '@/theme';
 
 /** Module 1 - facility browsing (students) and management list (admins). */
@@ -23,6 +24,9 @@ export default function FacilitiesScreen() {
   const [category, setCategory] = useState(params.category ?? '');
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const q = useDebounced(search);
+  const { wide, desktop } = useResponsive();
+  // Grid on tablet/desktop so photos keep a sensible aspect ratio
+  const columns = desktop ? 3 : wide ? 2 : 1;
 
   const { data, loading, error, refreshing, refresh, reload } = useApi(
     () => facilityApi.list({ search: q, category, available: onlyAvailable || undefined }),
@@ -59,11 +63,18 @@ export default function FacilitiesScreen() {
         <ErrorState message={error.message} onRetry={reload} />
       ) : (
         <FlatList
+          key={columns}
+          numColumns={columns}
+          columnWrapperStyle={columns > 1 ? { gap: spacing.lg } : undefined}
           data={data ?? []}
           keyExtractor={(f) => f._id}
           contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, gap: spacing.lg, paddingBottom: TAB_BAR_SPACE }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />}
-          renderItem={({ item }) => <FacilityCard facility={item} onPress={() => router.push(`/facility/${item._id}`)} />}
+          renderItem={({ item }) => (
+            <View style={columns > 1 ? { flex: 1 / columns } : undefined}>
+              <FacilityCard facility={item} onPress={() => router.push(`/facility/${item._id}`)} />
+            </View>
+          )}
           ListEmptyComponent={
             <EmptyState
               icon="business-outline"

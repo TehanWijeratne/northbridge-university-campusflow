@@ -13,12 +13,14 @@ export type IconName = ComponentProps<typeof Ionicons>['name'];
 type ButtonVariant = 'primary' | 'soft' | 'outline' | 'ghost' | 'danger' | 'accent';
 
 export function Button({
-  title, onPress, variant = 'primary', icon, loading, disabled, size = 'md', style, full = true,
+  title, onPress, variant = 'primary', icon, loading, disabled, size = 'md', style, full = true, tint,
 }: {
   title: string; onPress?: () => void; variant?: ButtonVariant; icon?: IconName; loading?: boolean; disabled?: boolean;
   size?: 'sm' | 'md'; style?: StyleProp<ViewStyle>; full?: boolean;
+  /** Overrides the text/icon colour (e.g. white text on a dark photo background). */
+  tint?: string;
 }) {
-  const v = buttonVariants[variant];
+  const v = { ...buttonVariants[variant], ...(tint ? { fg: tint } : null) };
   const isDisabled = disabled || loading;
   return (
     <Pressable
@@ -54,7 +56,7 @@ const buttonVariants: Record<ButtonVariant, { bg: string; fg: string; border: st
   outline: { bg: colors.surface, fg: colors.primary, border: colors.primaryMuted },
   ghost: { bg: 'transparent', fg: colors.primary, border: 'transparent' },
   danger: { bg: colors.dangerSoft, fg: colors.danger, border: colors.dangerSoft },
-  accent: { bg: colors.accent, fg: '#FFFFFF', border: colors.accent },
+  accent: { bg: colors.accent, fg: colors.onAccent, border: colors.accent },
 };
 
 // ---------- IconButton ----------
@@ -138,7 +140,7 @@ export function Segmented<T extends string>({ options, value, onChange, style }:
         const active = o.value === value;
         return (
           <Pressable key={o.value} accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => onChange(o.value)} style={[styles.segmentItem, active && styles.segmentItemActive]}>
-            <Text style={[styles.segmentText, active && { color: '#fff' }]}>{o.label}</Text>
+            <Text style={[styles.segmentText, active && { color: colors.onAccent, fontFamily: fonts.semibold }]}>{o.label}</Text>
           </Pressable>
         );
       })}
@@ -148,7 +150,7 @@ export function Segmented<T extends string>({ options, value, onChange, style }:
 
 // ---------- Avatar ----------
 export function Avatar({ name, uri, size = 44, style }: { name: string; uri?: string | null; size?: number; style?: StyleProp<ViewStyle> }) {
-  const palette = [colors.primary, '#2F7DE1', '#1F9D63', '#C46A1C', '#B83E7A', '#3F1C61'];
+  const palette = [colors.primary, '#0891B2', '#16A34A', '#CA8A04', '#DB2777', colors.primaryDark];
   const bg = palette[name.split('').reduce((a, c) => a + c.charCodeAt(0), 0) % palette.length];
   return (
     <View style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }, style]}>
@@ -278,27 +280,27 @@ export function StatTile({ icon, label, value, tone = 'primary', onPress, hint }
 
 export const styles = StyleSheet.create({
   button: {
-    minHeight: 50, borderRadius: radius.md, borderWidth: 1, paddingHorizontal: spacing.xl,
+    minHeight: 52, borderRadius: radius.pill, borderWidth: 1, paddingHorizontal: spacing.xl,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
   },
-  buttonSm: { minHeight: 38, paddingHorizontal: spacing.lg, borderRadius: radius.sm + 2 },
+  buttonSm: { minHeight: 38, paddingHorizontal: spacing.lg, borderRadius: radius.pill },
   buttonText: { fontFamily: fonts.semibold, fontSize: 15 },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...shadow.card },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 4, borderRadius: radius.pill, alignSelf: 'flex-start' },
   badgeDotSmall: { width: 6, height: 6, borderRadius: 3 },
   badgeText: { fontFamily: fonts.medium, fontSize: 11 },
   badgeDot: { position: 'absolute', top: 2, right: 2, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
-  badgeDotText: { color: '#fff', fontSize: 9, fontFamily: fonts.bold },
+  badgeDotText: { color: colors.onAccent, fontSize: 9, fontFamily: fonts.bold },
   chip: {
-    flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, height: 36, borderRadius: radius.sm,
+    flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, height: 36, borderRadius: radius.pill,
     backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border,
   },
   chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipText: { fontFamily: fonts.medium, fontSize: 13, color: colors.textSecondary },
   chipCount: { fontFamily: fonts.medium, fontSize: 11, color: colors.textMuted },
-  segment: { flexDirection: 'row', backgroundColor: colors.primarySoft, borderRadius: radius.md, padding: 4 },
-  segmentItem: { flex: 1, height: 40, borderRadius: radius.sm + 2, alignItems: 'center', justifyContent: 'center' },
-  segmentItemActive: { backgroundColor: colors.primary, ...shadow.card },
+  segment: { flexDirection: 'row', backgroundColor: colors.divider, borderRadius: radius.pill, padding: 5 },
+  segmentItem: { flex: 1, height: 42, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  segmentItemActive: { backgroundColor: colors.accent, ...shadow.card },
   segmentText: { fontFamily: fonts.medium, fontSize: 14, color: colors.textSecondary },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },

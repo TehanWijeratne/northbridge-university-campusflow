@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { RefreshControl, ScrollView, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { reservationApi } from '@/api/services';
 import type { ReservationStatus } from '@/api/types';
@@ -11,8 +11,8 @@ import { DateStrip } from '@/components/ui/forms';
 import { Button, ChipRow, EmptyState, ErrorState, LoadingState, Segmented, SectionHeader } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
 import { useApi } from '@/hooks/useApi';
-import { relativeDay, todayISO } from '@/lib/format';
-import { colors, spacing } from '@/theme';
+import { fromISODate, relativeDay, todayISO } from '@/lib/format';
+import { colors, fonts, spacing, type } from '@/theme';
 
 const STATUSES: ReservationStatus[] = ['Pending', 'Approved', 'Rejected', 'Cancelled', 'Completed'];
 
@@ -48,6 +48,16 @@ export default function BookingsScreen() {
 
       {view === 'calendar' ? (
         <View style={{ paddingBottom: spacing.md }}>
+          {/* Big date header (reference: Schedule screen) */}
+          <View style={styles.dateHead}>
+            <Text style={styles.dateNum}>{String(fromISODate(day).getDate()).padStart(2, '0')}</Text>
+            <View>
+              <Text style={type.bodyMedium}>{fromISODate(day).toLocaleDateString('en-US', { weekday: 'long' })}</Text>
+              <Text style={type.small}>{fromISODate(day).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</Text>
+            </View>
+            <View style={{ flex: 1 }} />
+            <Text style={styles.dayCount}>{dayItems.length} booking{dayItems.length === 1 ? '' : 's'}</Text>
+          </View>
           <DateStrip value={day} onChange={setDay} marked={marked} />
         </View>
       ) : (
@@ -101,3 +111,9 @@ export default function BookingsScreen() {
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  dateHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
+  dateNum: { fontFamily: fonts.bold, fontSize: 40, lineHeight: 46, color: colors.text, letterSpacing: -1 },
+  dayCount: { fontFamily: fonts.semibold, fontSize: 12, color: colors.onAccent, backgroundColor: colors.accent, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' },
+});

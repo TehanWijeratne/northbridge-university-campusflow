@@ -257,7 +257,7 @@ export function DateStrip({ value, onChange, days = 14, start = new Date(), mark
           >
             <Text style={[styles.dayName, selected && { color: colors.primaryMuted }]}>{dayShort(d)}</Text>
             <Text style={[styles.dayNum, selected && { color: '#fff' }]}>{d.getDate()}</Text>
-            <View style={[styles.dayDot, { backgroundColor: marked?.has(iso) ? (selected ? '#fff' : colors.accent) : 'transparent' }]} />
+            <View style={[styles.dayDot, { backgroundColor: marked?.has(iso) ? (selected ? colors.accent : colors.primary) : 'transparent' }]} />
           </Pressable>
         );
       })}
@@ -369,10 +369,10 @@ export { Button };
 
 const styles = StyleSheet.create({
   input: {
-    minHeight: 50, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface,
+    minHeight: 52, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface,
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: 14,
   },
-  inputFocused: { borderColor: colors.primary, backgroundColor: '#FFFFFF' },
+  inputFocused: { borderColor: colors.primary, backgroundColor: colors.surface, boxShadow: '0 0 0 3px rgba(37,99,235,0.12)' },
   inputError: { borderColor: colors.danger },
   inputText: { flex: 1, fontFamily: fonts.regular, fontSize: 14, color: colors.text, paddingVertical: 10 },
   errorRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 5 },

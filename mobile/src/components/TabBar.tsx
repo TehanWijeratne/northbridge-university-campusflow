@@ -4,7 +4,7 @@ import { colors, fonts } from '@/theme';
 import type { IconName } from './ui/primitives';
 
 /**
- * Purple bottom bar where the active tab sits in a white pill - matches the reference design.
+ * Blue bottom bar where the active tab sits in a white pill - matches the reference design.
  * Implemented with the standard Tabs options so navigation behaviour stays native.
  */
 export function tabIcon(icon: IconName, activeIcon: IconName) {
@@ -15,7 +15,12 @@ export function tabIcon(icon: IconName, activeIcon: IconName) {
       </View>
     );
   }
-  return TabIcon;
+  // Expose the icon names so the desktop SideNav can draw them in its own style.
+  return Object.assign(TabIcon, { icons: { icon, activeIcon } });
+}
+
+export function tabIconNames(fn: unknown): { icon: IconName; activeIcon: IconName } | undefined {
+  return (fn as { icons?: { icon: IconName; activeIcon: IconName } } | undefined)?.icons;
 }
 
 export const tabScreenOptions = {
@@ -31,7 +36,7 @@ export const tabScreenOptions = {
     borderTopLeftRadius: 22,
     borderTopRightRadius: 22,
     position: 'absolute' as const,
-    shadowColor: '#3F1C61',
+    shadowColor: colors.primaryDark,
     shadowOpacity: 0.25,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: -4 },
