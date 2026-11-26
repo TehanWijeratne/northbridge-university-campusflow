@@ -192,6 +192,23 @@ Indexes: `{ user, createdAt }`, `{ status, priority }`.
 Students' registrations start as **Pending**; admin registrations are **Approved** immediately. Check-in is only allowed for Approved visits on the visit date.
 Indexes: `{ visitDate, status }`, `{ registeredBy, createdAt }`.
 
+### news *(News & Events)*
+| Field | Type | Rules |
+|---|---|---|
+| type | `News` \| `Event` | required |
+| title | String | required, 3–120 |
+| summary | String | required, 10–280; shown on cards |
+| content | String | ≤ 5000 |
+| category | enum | Campus, Academic, Sports, Clubs & Societies, Careers, Wellbeing |
+| image | File | optional; stored in Cloudinary `campusflow/news/` |
+| eventDate | `YYYY-MM-DD` | **required for events**; cleared for news |
+| startTime / endTime | `HH:mm` | optional; end after start |
+| location | String | events |
+| isPublished | Boolean | default true; students only ever see published posts |
+| createdBy → users | ObjectId | the admin who posted it |
+
+Indexes: `{ type, isPublished, eventDate }`, `{ createdAt: -1 }`.
+
 ## Sample data
 
-`npm run seed -- --yes` (or `npm run dev:memory`) loads: 1 admin, 5 students, 12 facilities, 17 staff across 10 departments, 11 reservations (every status), 10 payments, 6 complaints (with history) and 6 visitors. Dates are relative to the current day, so the demo always shows upcoming items.
+`npm run seed -- --yes` (or `npm run dev:memory`) loads: 1 admin, 5 students, 12 facilities, 17 staff across 10 departments, 11 reservations (every status), 10 payments, 6 complaints (with history), 6 visitors and 8 news posts and events (4 news, 3 upcoming events, 1 past event). Dates are relative to the current day, so the demo always shows upcoming items.

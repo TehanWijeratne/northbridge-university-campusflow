@@ -86,7 +86,7 @@ When an admin **approves** a booking for a facility with an hourly rate, `create
 ```
 app/                      ← Expo Router: every file is a screen
   _layout.tsx             ← fonts, splash, providers, role-based Stack.Protected guards
-  welcome / login / register
+  onboarding / welcome / login / register
   (student)/(tabs)/       ← Home · Facilities · Bookings · Services · Profile
   (student)/book, new-request, new-visitor, payments, requests, visitors, directory
   admin/(tabs)/           ← Dashboard · Facilities · Bookings · Manage · Profile
@@ -95,19 +95,23 @@ app/                      ← Expo Router: every file is a screen
 screens/                  ← screens shared by both roles (adapt their actions to the role)
 components/ui/            ← design-system primitives (Button, Card, Badge, TextField, DateField, Sheet…)
 components/cards.tsx      ← domain cards (FacilityCard, ReservationTimelineItem, PaymentRow…)
+components/AuthShell.tsx  ← signed-out layout (single column on phones, split view on desktop)
+components/AppTabs.tsx    ← bottom tab bar on phones, SideNav sidebar on tablet/desktop
 api/                      ← axios client, typed endpoint functions, shared TS types
 context/                  ← AuthContext (session), FeedbackContext (toasts + confirm dialogs)
 hooks/useApi.ts           ← loading / error / refresh state, refetch on screen focus
-lib/                      ← formatting, client-side validation, secure token storage
+lib/                      ← formatting, client-side validation, secure token storage, responsive layout helpers
 theme/                    ← design tokens
 ```
 
 **Navigation and roles.** The root `Stack` wraps each area in `Stack.Protected guard={…}`:
 
-- signed out → `welcome`, `login`, `register`
+- signed out → `onboarding` (first launch on the device only), `welcome`, `login`, `register`
 - `role === 'student'` → `(student)` group
 - `role === 'admin'` → `admin` group
 - signed in (any role) → shared detail screens
+
+**Responsive layout.** Each navigator wraps its screens through `screenLayout` (`lib/layout.tsx`). On screens 900 px and wider, tab screens are capped at 1120 px next to a sidebar, and detail and form screens become a centred 760 px panel. Phones are unchanged.
 
 When the session changes (login, logout, or an expired token returning 401), the guards flip and Expo Router redirects automatically.
 

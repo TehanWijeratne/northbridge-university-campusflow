@@ -82,6 +82,12 @@ Images: JPEG, PNG, WEBP or HEIC, ≤ 5 MB each.
 | PATCH | `/visitors/:id/check-in` | 🛡️ | Approved visits, on the visit date |
 | PATCH | `/visitors/:id/check-out` | 🛡️ | Checked-in visitors |
 | DELETE | `/visitors/:id` | 🔒 | Owner while Pending, or admin |
+| **News & Events** | | | |
+| GET | `/news?type=News\|Event&scope=upcoming\|past&category=&search=&limit=` | 🔒 | Published posts (admins also see drafts). News newest first; upcoming events soonest first |
+| GET | `/news/:id` | 🔒 | Details (drafts return 404 for students) |
+| POST | `/news` 📎 | 🛡️ | Create (file `image`). Events need `eventDate`; `endTime` must be after `startTime` |
+| PUT | `/news/:id` 📎 | 🛡️ | Update / publish / unpublish (`isPublished`); a new `image` replaces the old one |
+| DELETE | `/news/:id` | 🛡️ | Delete (also deletes the Cloudinary image) |
 | **Dashboards & users** | | | |
 | GET | `/dashboard/student` | 👤 | Upcoming bookings, counts, payments due, featured facilities |
 | GET | `/dashboard/admin` | 🛡️ | Campus counts, payment totals, 7-day bookings, recent items |

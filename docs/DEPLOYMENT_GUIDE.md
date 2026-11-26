@@ -1,122 +1,170 @@
 # Deployment Guide
 
-The live demo needs three hosted pieces: **MongoDB Atlas** (database), **Cloudinary** (persistent images) and **Render** or **Railway** (API). The mobile app runs in Expo Go or as an Expo build and points at the hosted API.
+The live setup has four parts:
 
-> ⚠️ Render and Railway disks are wiped on every deploy and restart. Without Cloudinary keys, uploaded images will disappear, so configure Cloudinary for any hosted environment.
+```
+Expo Go / app build  ──HTTPS──▶  Render (CampusFlow API, Node + Express)
+                                    ├──▶ MongoDB Atlas  (database)
+                                    └──▶ Cloudinary     (images)
+```
 
-## 1. MongoDB Atlas
+Code lives on GitHub (see [GITHUB_SETUP.md](GITHUB_SETUP.md)), and Render deploys from it automatically. Secrets are entered **only** in `backend/.env` (local) and the Render dashboard (production). [ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md) explains every variable.
 
-1. Create a free **M0** cluster at <https://cloud.mongodb.com>.
-2. **Database Access** → add a database user with a strong password.
-3. **Network Access** → add `0.0.0.0/0`. Render and Railway use changing outbound IPs; the user and password still protect the database.
-4. **Connect → Drivers** → copy the connection string and add a database name:
-   `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/campusflow?retryWrites=true&w=majority`
+> ⚠️ Render's disk is wiped on every deploy and restart. Without Cloudinary, uploaded photos disappear, and the server logs a warning at startup.
 
-## 2. Cloudinary
+---
 
-1. Sign up at <https://cloudinary.com> (the free tier is enough).
-2. From the dashboard, copy **Cloud name**, **API key** and **API secret**.
-   Images are stored under the `campusflow/` folder (`facilities/`, `staff/`, `complaints/`, `avatars/`).
+## Before you start: checklist
 
-## 3. Deploy the API
+- [ ] The code is pushed to <https://github.com/TehanWijeratne/northbridge-university-campusflow>
+- [ ] A MongoDB Atlas cluster, a database user, and Network Access `0.0.0.0/0` (ENVIRONMENT_SETUP §1)
+- [ ] A Cloudinary account (cloud name, API key, API secret to hand)
+- [ ] The backend works locally against Atlas: `npm run dev` → `/api/health` shows `connected` and `cloudinary`
 
-### Option A: Render (Blueprint, recommended)
+## What's already configured in the code
 
-1. Push this repository to GitHub.
-2. In Render: **New → Blueprint** → choose the repo. Render reads [`render.yaml`](../render.yaml):
-   - root directory `backend`
-   - build `npm ci --include=dev && npm run build`
-   - start `npm start`
-   - health check `/api/health`
-   - `JWT_SECRET` is generated automatically
-3. Fill in the prompted secrets:
-
-| Variable | Value |
+| Requirement | How it is handled |
 |---|---|
-| `MONGODB_URI` | Atlas string from step 1 |
-| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | from step 2 |
-| `PUBLIC_BASE_URL` | your service URL, e.g. `https://campusflow-api.onrender.com` |
+| Listens on Render's port | `PORT` env var, bound to `0.0.0.0` (`backend/src/server.ts`) |
+| Build | `npm ci --include=dev && npm run build`; TypeScript compiles to `backend/dist/` |
+| Start | `npm start` → `node dist/server.js` |
+| Health check | `GET /api/health` → `{ status, database, storage, environment }`; never includes configuration values |
+| Secrets | Read from environment variables only; production refuses to start without `MONGODB_URI` and `JWT_SECRET` |
+| Credentials in logs | Connection strings are redacted (`mongodb+srv://***:***@…`); startup logs show host and database name only |
+| CORS | `CORS_ORIGIN` (`*` by default; the native app sends no Origin header) |
+| Behind Render's proxy | `trust proxy` is set, so login rate limiting uses each user's real IP |
+| Shutdown | Closes HTTP and DB connections on `SIGTERM` (Render's restart signal). Not testable on Windows, which has no SIGTERM, so first confirmed on Render |
+| Blueprint | [`render.yaml`](../render.yaml): Node 22, root `backend`, health check, generated `JWT_SECRET` |
 
-4. Once deployed, open `https://<service>.onrender.com/api/health`. Expect `"database": "connected"` and `"storage": "cloudinary"`.
+---
 
-> Free Render services sleep after about 15 minutes of inactivity, and the first request afterwards takes about 30–60 seconds. Open the health URL a minute before a demo.
+## Step 1: Create the Render service
 
-### Option B: Railway
+**Option A: Blueprint (recommended, uses `render.yaml`)**
 
-1. **New Project → Deploy from GitHub repo**, set **Root Directory** to `backend`.
-2. Build command `npm ci --include=dev && npm run build`; start command `npm start`.
-3. Add the same variables as above, plus `NODE_ENV=production` and a long random `JWT_SECRET`.
-4. **Settings → Networking → Generate Domain**, then check `/api/health`.
+1. Sign in at <https://dashboard.render.com> with GitHub.
+2. **New + → Blueprint**.
+3. Connect GitHub if asked, and give Render access to **northbridge-university-campusflow**.
+4. Select the repository and branch `main`. Render shows the `campusflow-api` web service from `render.yaml`.
+5. Render asks for the values marked `sync: false`. Paste each one directly into Render:
 
-### Environment variables (reference)
+   | Key | Value |
+   |---|---|
+   | `MONGODB_URI` | your Atlas connection string (with the `/campusflow` database name) |
+   | `CLOUDINARY_CLOUD_NAME` | from the Cloudinary console |
+   | `CLOUDINARY_API_KEY` | from the Cloudinary console |
+   | `CLOUDINARY_API_SECRET` | from the Cloudinary console |
 
-| Variable | Required | Notes |
-|---|---|---|
-| `MONGODB_URI` | ✅ | Atlas connection string |
-| `JWT_SECRET` | ✅ in production | Long random string; the server refuses to start in production without it |
-| `JWT_EXPIRES_IN` | | default `7d` |
-| `NODE_ENV` | | `production` on the host |
-| `PORT` | | Injected by Render/Railway; default 5000 locally |
-| `CORS_ORIGIN` | | `*` (mobile apps send no Origin header) or a comma-separated list |
-| `CLOUDINARY_*` | ✅ for hosting | Without them, images go to local disk |
-| `PUBLIC_BASE_URL` | | Used to build local-disk image URLs |
-| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | for scripts | Used by `seed` and `create-admin` |
+   `JWT_SECRET` is generated by Render. `NODE_ENV=production`, `NODE_VERSION=22`, `JWT_EXPIRES_IN` and `CORS_ORIGIN` come from the blueprint.
+6. Click **Apply**. The first build takes a few minutes.
 
-Never commit `.env`. It is git-ignored, and `.env.example` documents the keys.
+**Option B: Manual web service**
 
-## 4. Create the admin account and sample data
+1. **New + → Web Service** → pick the repository.
+2. Settings:
+   - **Root Directory:** `backend`
+   - **Runtime:** Node
+   - **Build Command:** `npm ci --include=dev && npm run build`
+   - **Start Command:** `npm start`
+   - **Health Check Path:** `/api/health`
+   - **Instance type:** Free
+3. **Environment → Add Environment Variable** for each of:
+   - `NODE_ENV=production`
+   - `NODE_VERSION=22`
+   - `JWT_SECRET` (generate it with the command in ENVIRONMENT_SETUP)
+   - `MONGODB_URI`
+   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
+   - optional: `CORS_ORIGIN=*`, `JWT_EXPIRES_IN=7d`
+4. **Create Web Service**.
 
-Run these **from your computer**, with `backend/.env` holding the **Atlas** `MONGODB_URI`:
+## Step 2: Check the deploy logs
+
+Render → service → **Logs**. A healthy start looks like this:
+
+```
+[api] starting CampusFlow API (NODE_ENV=production, Node v22.x)
+[db] connecting to mongodb+srv://<cluster-host>/campusflow ...
+[db] connected (database "campusflow")
+[api] listening on port 10000
+[api] file storage: Cloudinary
+```
+
+| Log message | Meaning and fix |
+|---|---|
+| `MONGODB_URI is required in production` | The variable is missing in Render → Environment |
+| `the database username or password … is wrong` | Fix the user or password in Atlas → Database Access; URL-encode symbols |
+| `Atlas may be blocking this machine` | Atlas → Network Access → add `0.0.0.0/0` |
+| `WARNING: Cloudinary is not configured` | Add the three `CLOUDINARY_*` variables. Images will not survive redeploys until you do |
+| `Missing required environment variable: JWT_SECRET` | Add `JWT_SECRET` |
+
+## Step 3: Verify the live API
+
+Your URL is shown at the top of the Render service page, e.g. `https://<service-name>.onrender.com`.
+
+1. Open `https://<service-name>.onrender.com/api/health`. Expect:
+   `"status":"ok","database":"connected","storage":"cloudinary","environment":"production"`
+2. Open `https://<service-name>.onrender.com/api/facilities`. Expect `401` (auth required), which proves the routes are live.
+
+> The free plan sleeps after about 15 minutes idle. The first request then takes 30–60 seconds. Open `/api/health` a minute before a demo.
+
+## Step 4: Create the admin and data in Atlas
+
+Run these from **your computer**, with `backend/.env` pointing at the same Atlas `MONGODB_URI`:
 
 ```bash
 cd backend
-# Either: full demo data (WIPES existing CampusFlow collections)
-npm run seed -- --yes
-# Or: only an administrator account
-npm run create-admin
+npm run create-admin        # just the administrator (ADMIN_EMAIL / ADMIN_PASSWORD)
+# or, for a full demo:
+npm run seed -- --yes       # ⚠️ wipes CampusFlow collections; needs ADMIN_PASSWORD and SEED_STUDENT_PASSWORD
 ```
 
-Both read `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`. The seeded demo students use the password `Student@123`. Change or remove them before sharing a public demo.
+The production database never contains the public development passwords. The admin and demo-student passwords are the ones you set in `.env`.
 
-## 5. Point the mobile app at the hosted API
+## Step 5: Point the mobile app at Render
 
-```bash
-cd mobile
-cp .env.example .env
-# edit .env:
-EXPO_PUBLIC_API_URL=https://campusflow-api.onrender.com
-npx expo start --clear     # --clear makes Expo pick up the new env value
-```
+1. Copy the Render URL.
+2. In **`mobile/.env`** (create it from `mobile/.env.example`):
+   ```env
+   EXPO_PUBLIC_API_URL=https://<service-name>.onrender.com
+   EXPO_PUBLIC_USE_PRODUCTION_API=true
+   ```
+3. Restart Expo: `cd mobile` → `npx expo start -c` → scan the QR code with **Expo Go**.
+4. In the app: **Profile → Connected server (production)** should show the Render URL.
 
-Open the app in Expo Go. **Profile → Connected server** shows the URL the app is using, which helps confirm that the live demo is not hitting localhost.
+Set `EXPO_PUBLIC_USE_PRODUCTION_API=false` to go back to your local API. The app never uses `localhost` for production; if the URL is missing, the sign-in screen tells you.
 
-### Optional: installable Android build
+**Optional installable Android build (EAS):**
 
 ```bash
 npm install -g eas-cli
 eas login
 eas build:configure
-eas build -p android --profile preview   # produces an .apk you can install
+eas env:create --name EXPO_PUBLIC_API_URL --value https://<service-name>.onrender.com --environment preview
+eas build -p android --profile preview
 ```
 
-Set `EXPO_PUBLIC_API_URL` as an EAS environment variable (or in `.env`) before building.
-
-## 6. Post-deployment checklist
+## Step 6: Post-deployment checklist
 
 - [ ] `/api/health` → `database: connected`, `storage: cloudinary`
 - [ ] Register a new student in the app → lands on Home
 - [ ] Admin login → Dashboard shows counts
-- [ ] Create a facility **with a photo** → image URL starts with `https://res.cloudinary.com/`
+- [ ] Create a facility **with a photo** → its image URL starts with `https://res.cloudinary.com/`
+- [ ] Admin publishes a News post with a photo → visible on the student Home
 - [ ] Book that facility as a student → approve as admin
 - [ ] Submit a maintenance request with a photo → visible to admin
-- [ ] Restart or redeploy the service → images still load (proves persistence)
+- [ ] **Manual Deploy → Restart service** → images still load (proves persistence)
+
+## Updating the app later
+
+Push to `main` and Render redeploys automatically (`autoDeploy: true`). Watch **Events/Logs** in Render and re-check `/api/health`.
 
 ## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
-| App shows "Can't reach CampusFlow servers" | Wrong `EXPO_PUBLIC_API_URL`, Render service asleep, or (locally) phone and computer on different Wi-Fi networks or a firewall blocking port 5000 |
-| `MongoServerSelectionError` in the logs | Atlas Network Access is missing `0.0.0.0/0`, or there's a typo in the password (URL-encode special characters) |
-| Images vanish after a redeploy | Cloudinary variables are not set on the host |
-| `Missing required environment variable: JWT_SECRET` | Set `JWT_SECRET` on the host |
-| `port 5000 is already in use` | Another API instance is running locally; stop it first |
+| App shows "Can't reach CampusFlow servers" | Wrong `EXPO_PUBLIC_API_URL`, the service is asleep (wait 60 s), or you didn't restart Expo with `-c` |
+| Sign-in screen warns that `EXPO_PUBLIC_API_URL` is not set | Add it to `mobile/.env` and restart with `npx expo start -c` |
+| Images vanish after a redeploy | `CLOUDINARY_*` variables are not set in Render |
+| `Image upload failed. Please try again` | Cloudinary rejected the upload. Check the three keys in Render (the logs show a redacted reason) |
+| Build fails on Render | Check the root directory is `backend` and the build command matches step 1 |
+| Login always returns 429 | Too many attempts from one IP within 15 minutes; wait, or redeploy to reset |

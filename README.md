@@ -4,21 +4,28 @@
 
 > Northbridge University is a **fictional** university. All people, buildings and records in the sample data are invented. Payments are **simulated**: no real money is processed.
 
-| Student home | Booking a facility | Visitor pass | Admin dashboard |
+| Onboarding | Sign in | Student home | Admin dashboard |
 |---|---|---|---|
-| ![](docs/screenshots/student-home.png) | ![](docs/screenshots/booking.png) | ![](docs/screenshots/visitor-pass.png) | ![](docs/screenshots/admin-dashboard.png) |
+| ![](docs/screenshots/onboarding.png) | ![](docs/screenshots/login.png) | ![](docs/screenshots/student-home.png) | ![](docs/screenshots/admin-dashboard.png) |
+
+On a desktop browser the same app switches to a split sign-in screen and a sidebar layout:
+
+| Desktop sign-in | Desktop student home |
+|---|---|
+| ![](docs/screenshots/desktop-login.png) | ![](docs/screenshots/desktop-home.png) |
 
 ## Features
 
 | Module | Students | Administrators |
 |---|---|---|
-| **Authentication** | Register, login, logout, edit profile and photo, change password | Login (accounts created by script only), same profile tools |
+| **Authentication** | First-launch onboarding, register (with password-strength meter), login with "Remember me", logout, edit profile and photo, change password | Login (accounts created by script only), same profile tools |
 | **1. Facilities** | Browse, search and filter by category or availability; see booked slots per day | Create, edit and delete facilities, with photo upload, opening hours, capacity, hourly rate and availability |
 | **2. Reservations** | Pick a day and time slot (conflicts are visible up front), request, edit while pending, cancel, see history | Approve, reject (with reason), mark completed, delete; calendar and queue views |
 | **3. Staff** | Read-only staff directory with search and department filter | Full CRUD with profile photos; search and department filter |
 | **4. Payments** *(simulated)* | Payment history, outstanding balance, simulated "pay now" | Create, edit and delete records; summaries by status and type; auto-billing when a paid facility booking is approved |
 | **5. Maintenance & complaints** | Submit with up to 3 photos, track status timeline, edit or withdraw while unreviewed | Filter queue, assign to staff, change status and priority, respond (every change is logged in the history) |
 | **6. Visitors** | Register visitors (to self, a staff member or a department), get a pass code | Approve or reject, look up by pass code, check in and check out at the gate, register pre-approved visitors |
+| **7. News & Events** | News and Events tabs on Home, full feed with search, upcoming or past events, event details | Publish, edit, unpublish (draft) and delete posts and events, with a cover photo (Cloudinary) |
 | **Dashboards** | Personal home: upcoming bookings timeline, payments due, open requests | Campus overview: fees, pending approvals, 7-day booking chart, latest requests |
 
 ## Tech stack
@@ -53,7 +60,7 @@ npm install
 npx expo start              # scan the QR code with Expo Go (same Wi-Fi as your computer)
 ```
 
-In development the app connects automatically to port 5000 on the computer running Expo. Demo accounts:
+In development the app connects automatically to port 5000 on the computer running Expo. Demo accounts for this **local in-memory mode only** (they're throwaway sample data, not real credentials; a real database seeded with `npm run seed` uses the passwords you choose):
 
 | Role | Email | Password |
 |---|---|---|
@@ -66,8 +73,9 @@ Other students: `aisha.rahman@…`, `lucas.moreau@…`, `meilin.tan@…`, `jorda
 
 ```bash
 cd backend
-cp .env.example .env        # fill in MONGODB_URI, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD (+ Cloudinary keys)
+cp .env.example .env        # then fill in the values: see docs/ENVIRONMENT_SETUP.md
 npm run seed -- --yes       # WARNING: wipes CampusFlow collections, then loads sample data
+                            # (demo students get SEED_STUDENT_PASSWORD, not Student@123)
 npm run dev
 ```
 
@@ -79,7 +87,7 @@ To create an administrator without loading sample data, run `npm run create-admi
 |---|---|---|
 | backend | `npm run dev` | API with auto-reload, using `MONGODB_URI` |
 | backend | `npm run dev:memory` | API + in-memory MongoDB + sample data |
-| backend | `npm test` | 34 automated API tests (Vitest + Supertest + in-memory MongoDB) |
+| backend | `npm test` | 40 automated API tests (Vitest + Supertest + in-memory MongoDB) |
 | backend | `npm run build` / `npm start` | Compile to `dist/` / run the compiled server |
 | backend | `npm run seed -- --yes` | Reset the database and load sample data |
 | backend | `npm run create-admin` | Create or reset an admin account |
@@ -93,7 +101,9 @@ To create an administrator without loading sample data, run `npm run create-admi
 - [Database schema](docs/DATABASE_SCHEMA.md): collections, fields, relationships (ER diagram)
 - [API documentation](docs/API_DOCUMENTATION.md): every endpoint, with request and response examples
 - [Design system](docs/DESIGN_SYSTEM.md): colours, typography, components
-- [Deployment guide](docs/DEPLOYMENT_GUIDE.md): MongoDB Atlas, Cloudinary, Render or Railway, pointing the app at the live API
+- [Environment setup](docs/ENVIRONMENT_SETUP.md): every environment variable and exactly where to enter it (local `.env` files, Render)
+- [Deployment guide](docs/DEPLOYMENT_GUIDE.md): MongoDB Atlas, Cloudinary, Render, pointing the app at the live API
+- [GitHub setup](docs/GITHUB_SETUP.md): repository connection, pre-push security checks, what to do if a secret leaks
 - [Testing report](docs/TESTING_REPORT.md): what was tested and the actual results
 
 ## Credits
