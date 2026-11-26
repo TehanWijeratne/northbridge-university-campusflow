@@ -1,0 +1,96 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useRouter } from 'expo-router';
+import type { ReactNode } from 'react';
+import {
+  KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle,
+} from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors, spacing, type } from '@/theme';
+
+/** Page wrapper: safe area, lavender background, optional scroll + pull-to-refresh, keyboard handling. */
+export function Screen({
+  children, scroll = true, refreshing, onRefresh, contentStyle, header, footer, edges = ['top'],
+}: {
+  children: ReactNode; scroll?: boolean; refreshing?: boolean; onRefresh?: () => void; contentStyle?: StyleProp<ViewStyle>;
+  header?: ReactNode; footer?: ReactNode; edges?: ('top' | 'bottom')[];
+}) {
+  return (
+    <SafeAreaView style={styles.root} edges={edges}>
+      {header}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        {scroll ? (
+          <ScrollView
+            contentContainerStyle={[styles.content, contentStyle]}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} /> : undefined}
+          >
+            {children}
+          </ScrollView>
+        ) : (
+          <View style={[{ flex: 1 }, contentStyle]}>{children}</View>
+        )}
+        {footer}
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+/** Sticky bottom action area (e.g. "Submit request"). */
+export function Footer({ children }: { children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  return <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>{children}</View>;
+}
+
+/** Top bar with back chevron, centred title and optional right action - mirrors the reference header. */
+export function Header({ title, subtitle, right, back = true, onBack }: { title: string; subtitle?: string; right?: ReactNode; back?: boolean; onBack?: () => void }) {
+  const router = useRouter();
+  return (
+    <View style={styles.header}>
+      <View style={styles.headerSide}>
+        {back && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+            hitSlop={10}
+            onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')))}
+            style={styles.backBtn}
+          >
+            <Ionicons name="chevron-back" size={22} color={colors.text} />
+          </Pressable>
+        )}
+      </View>
+      <View style={{ flex: 1, alignItems: 'center' }}>
+        <Text style={[type.h3, { fontSize: 16 }]} numberOfLines={1}>{title}</Text>
+        {!!subtitle && <Text style={type.caption} numberOfLines={1}>{subtitle}</Text>}
+      </View>
+      <View style={[styles.headerSide, { alignItems: 'flex-end' }]}>{right}</View>
+    </View>
+  );
+}
+
+/** Large left-aligned title used on tab root screens. */
+export function PageTitle({ title, subtitle, right }: { title: string; subtitle?: string; right?: ReactNode }) {
+  return (
+    <View style={styles.pageTitle}>
+      <View style={{ flex: 1 }}>
+        <Text style={type.h1}>{title}</Text>
+        {!!subtitle && <Text style={type.small}>{subtitle}</Text>}
+      </View>
+      {right}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.background },
+  content: { padding: spacing.lg, paddingBottom: spacing.xxxl * 2, gap: spacing.lg },
+  footer: {
+    paddingHorizontal: spacing.lg, paddingTop: spacing.md, backgroundColor: colors.surface,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, gap: spacing.sm,
+  },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, height: 56 },
+  headerSide: { width: 72 },
+  backBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginLeft: -8 },
+  pageTitle: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.sm, gap: spacing.md },
+});

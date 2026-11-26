@@ -1,0 +1,53 @@
+{
+  "expo": {
+    "name": "CampusFlow",
+    "slug": "campusflow",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "edu.northbridge.campusflow"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#5B2A86",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "edu.northbridge.campusflow"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#5B2A86",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180
+        }
+      ],
+      "expo-image",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "CampusFlow uses your photos to attach images to facility listings, profiles and maintenance requests."
+        }
+      ]
+    ],
+    "scheme": "campusflow",
+    "description": "CampusFlow by Northbridge University - campus services in one app.",
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

@@ -16,10 +16,14 @@ async function main() {
   const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@12345';
   const result = await seedDatabase({ adminEmail: 'admin@northbridge.edu', adminPassword });
 
-  createApp().listen(env.port, '0.0.0.0', () => {
+  const server = createApp().listen(env.port, '0.0.0.0', () => {
     console.log(`\n[dev:memory] CampusFlow API on http://localhost:${env.port}  (in-memory DB - data resets on restart)`);
     console.log(`[dev:memory] Admin:   ${result.admin} / ${adminPassword}`);
     console.log(`[dev:memory] Student: ${result.students[0]} / ${DEMO_STUDENT_PASSWORD}\n`);
+  });
+  server.on('error', (err: NodeJS.ErrnoException) => {
+    console.error(err.code === 'EADDRINUSE' ? `[api] port ${env.port} is already in use - stop the other server first` : err);
+    process.exit(1);
   });
 
   const shutdown = async () => {
