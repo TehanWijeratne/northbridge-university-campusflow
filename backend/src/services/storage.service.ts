@@ -1,0 +1,63 @@
+import { v2 as cloudinary, type UploadApiResponse } from 'cloudinary';
+import crypto from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { cloudinaryEnabled, env } from '../config/env';
+import type { FileRef } from '../models/common';
+
+/**
+ * Image handling pipeline:
+ *   mobile app --(multipart/form-data)--> Multer (memory) --> this service --> Cloudinary
+ *   --> { url, publicId } saved on the document --> url returned to the app.
+ *
+ * Cloudinary is used whenever credentials are configured (required for deployment because
+ * Render/Railway disks are wiped on every redeploy). Without credentials we fall back to the
+ * local ./uploads folder so the project still runs on a development machine.
+ */
+export const UPLOAD_DIR = path.resolve(process.cwd(), 'uploads');
+
+if (cloudinaryEnabled) {
+  cloudinary.config({
+    cloud_name: env.cloudinary.cloudName,
+    api_key: env.cloudinary.apiKey,
+    api_secret: env.cloudinary.apiSecret,
+    secure: true,
+  });
+}
+
+export async function uploadImage(file: Express.Multer.File, folder: string): Promise<FileRef> {
+  if (cloudinaryEnabled) {
+    const result = await new Promise<UploadApiResponse>((resolve, reject) => {
+      const stream = cloudinary.uploader.upload_stream(
+        { folder: `campusflow/${folder}`, resource_type: 'image', transformation: [{ width: 1600, crop: 'limit' }] },
+        (err, res) => (err || !res ? reject(err ?? new Error('Upload failed')) : resolve(res)),
+      );
+      stream.end(file.buffer);
+    });
+    return { url: result.secure_url, publicId: result.public_id };
+  }
+
+  // Local fallback (development only)
+  const ext = path.extname(file.originalname || '').toLowerCase() || mimeToExt(file.mimetype);
+  const name = `${folder}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}${ext}`;
+  await fs.mkdir(UPLOAD_DIR, { recursive: true });
+  await fs.writeFile(path.join(UPLOAD_DIR, name), file.buffer);
+  return { url: `${env.publicBaseUrl}/uploads/${name}`, publicId: `local:${name}` };
+}
+
+export async function deleteImage(ref?: FileRef | null): Promise<void> {
+  if (!ref?.publicId || ref.publicId.startsWith('seed:')) return; // seed images are external
+  try {
+    if (ref.publicId.startsWith('local:')) {
+      await fs.unlink(path.join(UPLOAD_DIR, path.basename(ref.publicId.slice(6))));
+    } else if (cloudinaryEnabled) {
+      await cloudinary.uploader.destroy(ref.publicId);
+    }
+  } catch {
+    // Deleting an old image must never break the main request.
+  }
+}
+
+function mimeToExt(mime: string) {
+  return ({ 'image/png': '.png', 'image/webp': '.webp', 'image/heic': '.heic' } as Record<string, string>)[mime] ?? '.jpg';
+}
