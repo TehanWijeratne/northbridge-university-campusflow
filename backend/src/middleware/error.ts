@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import multer from 'multer';
 import { env } from '../config/env';
 import { ApiError } from '../utils/ApiError';
+import { redact } from '../utils/redact';
 
 export function notFound(req: Request, _res: Response, next: NextFunction) {
   next(ApiError.notFound(`Route not found: ${req.method} ${req.originalUrl}`));
@@ -39,7 +40,8 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     message = 'Malformed JSON body';
   }
 
-  if (status >= 500 && !env.isTest) console.error('[error]', err);
+  // Server errors are logged with credentials stripped; the stack trace only outside production.
+  if (status >= 500 && !env.isTest) console.error('[error]', redact(err), env.isProd ? '' : ((err as Error)?.stack ?? ''));
 
   res.status(status).json({
     success: false,

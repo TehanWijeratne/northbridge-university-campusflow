@@ -21,7 +21,8 @@ export const env = {
   // In production a real secret is mandatory; in dev/test we fall back to a throwaway value.
   jwtSecret: isProd ? required('JWT_SECRET') : process.env.JWT_SECRET || 'dev-only-insecure-secret',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '7d',
-  publicBaseUrl: (process.env.PUBLIC_BASE_URL ?? `http://localhost:${process.env.PORT ?? 5000}`).replace(/\/$/, ''),
+  // Only used for local-disk upload URLs. Render sets RENDER_EXTERNAL_URL automatically.
+  publicBaseUrl: (process.env.PUBLIC_BASE_URL || process.env.RENDER_EXTERNAL_URL || `http://localhost:${process.env.PORT ?? 5000}`).replace(/\/$/, ''),
   cloudinary: {
     cloudName: process.env.CLOUDINARY_CLOUD_NAME ?? '',
     apiKey: process.env.CLOUDINARY_API_KEY ?? '',
@@ -32,3 +33,15 @@ export const env = {
 export const cloudinaryEnabled = Boolean(
   env.cloudinary.cloudName && env.cloudinary.apiKey && env.cloudinary.apiSecret,
 );
+
+/** Startup sanity checks. Returns warnings; throws only for settings production cannot run without. */
+export function checkProductionConfig(): string[] {
+  const warnings: string[] = [];
+  if (!env.isProd) return warnings;
+  if (!env.mongoUri) throw new Error('MONGODB_URI is required in production (Render dashboard > your service > Environment).');
+  if (env.jwtSecret.length < 32) warnings.push('JWT_SECRET is shorter than 32 characters - use a long random value.');
+  if (!cloudinaryEnabled) {
+    warnings.push('Cloudinary is not configured - uploaded images are stored on the server disk and LOST on every Render redeploy. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET.');
+  }
+  return warnings;
+}

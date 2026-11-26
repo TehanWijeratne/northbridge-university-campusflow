@@ -1,17 +1,21 @@
 # Render Blueprint for the CampusFlow API (https://render.com/docs/blueprint-spec)
-# Secrets marked `sync: false` are entered in the Render dashboard, never committed.
+# Secrets are marked `sync: false`: Render asks for them in the dashboard. They are never committed.
 services:
   - type: web
     name: campusflow-api
     runtime: node
     rootDir: backend
     plan: free
+    region: oregon
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
+    autoDeploy: true
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: "22"
       - key: JWT_EXPIRES_IN
         value: 7d
       - key: CORS_ORIGIN
@@ -25,6 +29,4 @@ services:
       - key: CLOUDINARY_API_KEY
         sync: false
       - key: CLOUDINARY_API_SECRET
-        sync: false
-      - key: PUBLIC_BASE_URL
         sync: false

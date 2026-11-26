@@ -1,6 +1,31 @@
-node_modules
+# Dependencies
+node_modules/
+
+# Secrets and local configuration - never commit real values (templates are named .env.example)
 .env
 .env.*
 !.env.example
+.env*.local
+*.pem
+*.key
+*.p12
+*.keystore
+!debug.keystore
+credentials.json
+service-account*.json
+
+# Build output and local data
+dist/
+build/
+web-build/
+coverage/
+uploads/
+
+# Logs and OS noise
 *.log
+npm-debug.log*
 .DS_Store
+Thumbs.db
+
+# Editor / tooling local settings
+.claude/settings.local.json

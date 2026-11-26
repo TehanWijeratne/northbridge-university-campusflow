@@ -4,6 +4,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { cloudinaryEnabled, env } from '../config/env';
 import type { FileRef } from '../models/common';
+import { ApiError } from '../utils/ApiError';
+import { redact } from '../utils/redact';
 
 /**
  * Image handling pipeline:
@@ -26,18 +28,30 @@ if (cloudinaryEnabled) {
 }
 
 export async function uploadImage(file: Express.Multer.File, folder: string): Promise<FileRef> {
-  if (cloudinaryEnabled) {
-    const result = await new Promise<UploadApiResponse>((resolve, reject) => {
-      const stream = cloudinary.uploader.upload_stream(
-        { folder: `campusflow/${folder}`, resource_type: 'image', transformation: [{ width: 1600, crop: 'limit' }] },
-        (err, res) => (err || !res ? reject(err ?? new Error('Upload failed')) : resolve(res)),
-      );
-      stream.end(file.buffer);
-    });
-    return { url: result.secure_url, publicId: result.public_id };
+  if (!cloudinaryEnabled) return saveLocally(file, folder);
+  try {
+    return await uploadToCloudinary(file, folder);
+  } catch (err) {
+    // Never leak Cloudinary internals to the client; log a redacted reason for the operator.
+    console.error('[upload] Cloudinary upload failed:', redact(err));
+    throw new ApiError(502, 'Image upload failed. Please try again in a moment.');
   }
+}
 
-  // Local fallback (development only)
+/** Streams the in-memory Multer buffer straight to Cloudinary (no temp files on disk). */
+async function uploadToCloudinary(file: Express.Multer.File, folder: string): Promise<FileRef> {
+  const result = await new Promise<UploadApiResponse>((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { folder: `campusflow/${folder}`, resource_type: 'image', transformation: [{ width: 1600, crop: 'limit' }] },
+      (err, res) => (err || !res ? reject(err ?? new Error('Upload failed')) : resolve(res)),
+    );
+    stream.end(file.buffer);
+  });
+  return { url: result.secure_url, publicId: result.public_id };
+}
+
+/** Local fallback (development only - Render's disk is wiped on every deploy). */
+async function saveLocally(file: Express.Multer.File, folder: string): Promise<FileRef> {
   const ext = path.extname(file.originalname || '').toLowerCase() || mimeToExt(file.mimetype);
   const name = `${folder}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}${ext}`;
   await fs.mkdir(UPLOAD_DIR, { recursive: true });
