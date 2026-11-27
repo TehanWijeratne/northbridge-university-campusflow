@@ -51,6 +51,23 @@ async function uploadToCloudinary(file: Express.Multer.File, folder: string): Pr
   return { url: result.secure_url, publicId: result.public_id };
 }
 
+/**
+ * Copies an image from a public URL into Cloudinary (Cloudinary fetches it server-side).
+ * Used by the demo-content script. A fixed publicId makes it idempotent: re-running reuses the asset.
+ * Returns null when Cloudinary isn't configured, so callers can fall back to the original URL.
+ */
+export async function uploadImageFromUrl(sourceUrl: string, folder: string, publicId: string): Promise<FileRef | null> {
+  if (!cloudinaryEnabled) return null;
+  const result = await cloudinary.uploader.upload(sourceUrl, {
+    folder: `campusflow/${folder}`,
+    public_id: publicId,
+    overwrite: false,
+    resource_type: 'image',
+    transformation: [{ width: 1600, crop: 'limit' }],
+  });
+  return { url: result.secure_url, publicId: result.public_id };
+}
+
 /** Local fallback (development only - Render's disk is wiped on every deploy). */
 async function saveLocally(file: Express.Multer.File, folder: string): Promise<FileRef> {
   const ext = path.extname(file.originalname || '').toLowerCase() || mimeToExt(file.mimetype);

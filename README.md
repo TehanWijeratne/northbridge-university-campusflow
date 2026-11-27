@@ -74,6 +74,9 @@ Other students: `aisha.rahman@…`, `lucas.moreau@…`, `meilin.tan@…`, `jorda
 ```bash
 cd backend
 cp .env.example .env        # then fill in the values: see docs/ENVIRONMENT_SETUP.md
+npm run populate            # SAFE: adds 10 facilities, 8 upcoming events and 8 news articles
+                            # (images copied to Cloudinary); skips anything already there, deletes nothing.
+                            # Add --dry-run to preview. Event dates are set relative to the day you run it.
 npm run seed -- --yes       # WARNING: wipes CampusFlow collections, then loads sample data
                             # (demo students get SEED_STUDENT_PASSWORD, not Student@123)
 npm run dev

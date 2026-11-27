@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "node tests/run.mjs",
     "seed": "tsx src/scripts/seed.ts",
+    "populate": "tsx src/scripts/populate.ts",
     "create-admin": "tsx src/scripts/createAdmin.ts",
     "dev:memory": "tsx src/scripts/devMemoryServer.ts"
   },
