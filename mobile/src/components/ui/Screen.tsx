@@ -42,7 +42,7 @@ export function Footer({ children }: { children: ReactNode }) {
   return <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>{children}</View>;
 }
 
-/** Top bar with back chevron, centred title and optional right action - mirrors the reference header. */
+/** Top bar with back chevron, centred title and optional right action. */
 export function Header({ title, subtitle, right, back = true, onBack }: { title: string; subtitle?: string; right?: ReactNode; back?: boolean; onBack?: () => void }) {
   const router = useRouter();
   return (
@@ -69,7 +69,6 @@ export function Header({ title, subtitle, right, back = true, onBack }: { title:
   );
 }
 
-/** Large left-aligned title used on tab root screens. */
 /** The one "create" action for a list header: a compact blue pill with a plus and a short verb. */
 export function HeaderAdd({ label = 'New', onPress, accessibilityLabel }: { label?: string; onPress: () => void; accessibilityLabel?: string }) {
   return (
@@ -86,6 +85,7 @@ export function HeaderAdd({ label = 'New', onPress, accessibilityLabel }: { labe
   );
 }
 
+/** Large left-aligned title used on tab root screens. */
 export function PageTitle({ title, subtitle, right }: { title: string; subtitle?: string; right?: ReactNode }) {
   return (
     <View style={styles.pageTitle}>

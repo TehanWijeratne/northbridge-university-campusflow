@@ -67,8 +67,8 @@ export default function NewsScreen() {
           ListEmptyComponent={
             <EmptyState
               icon={tab === 'News' ? 'newspaper-outline' : 'calendar-outline'}
-              title={tab === 'News' ? 'No news yet' : eventScope === 'upcoming' ? 'No upcoming events' : 'No past events'}
-              message={search ? 'Try a different search.' : isAdmin ? 'Publish the first post for students.' : 'Check back soon.'}
+              title={tab === 'News' ? 'No announcements available' : eventScope === 'upcoming' ? 'No upcoming events at the moment' : 'No past events'}
+              message={search ? 'Try a different search.' : isAdmin ? 'Publish the first post for students.' : 'New posts will appear here.'}
               action={isAdmin ? `New ${tab === 'News' ? 'post' : 'event'}` : undefined}
               onAction={isAdmin ? () => router.push(`/admin/news-form?type=${tab}`) : undefined}
             />

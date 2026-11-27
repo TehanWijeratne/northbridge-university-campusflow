@@ -92,7 +92,7 @@ function PreviewCard() {
       </View>
       <View style={styles.previewBody}>
         <View style={styles.previewHero}>
-          <Text style={styles.previewHello}>Welcome back 👋</Text>
+          <Text style={styles.previewHello}>Welcome back</Text>
           <Text style={styles.previewHelloSub}>2 upcoming bookings · 1 open request</Text>
         </View>
         <View style={styles.previewRow}>

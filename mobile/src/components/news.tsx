@@ -33,7 +33,7 @@ export function DateTile({ iso }: { iso: string }) {
 }
 
 /**
- * List card for a news post or event (reference: News / Events cards with the photo on the right).
+ * List card for a news post or event, photo on the right.
  * `admin` shows a Draft badge for unpublished posts.
  */
 export function NewsCard({ item, onPress, admin }: { item: NewsItem; onPress: () => void; admin?: boolean }) {

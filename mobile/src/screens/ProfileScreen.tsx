@@ -18,7 +18,6 @@ export default function ProfileScreen() {
   const { user, signOut } = useAuth();
   const { confirm, toast } = useFeedback();
   const isAdmin = user?.role === 'admin';
-  // Stats strip under the hero (reference: credits / GPA / year row)
   const stats = useApi(async () => {
     if (isAdmin) {
       const d = await dashboardApi.admin();

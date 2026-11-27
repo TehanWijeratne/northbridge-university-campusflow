@@ -35,7 +35,6 @@ export function FacilityImage({ facility, style, rounded = radius.lg }: { facili
   );
 }
 
-/** Large card for facility lists. */
 export function FacilityCard({ facility, onPress }: { facility: Facility; onPress: () => void }) {
   return (
     <Card onPress={onPress} padded={false} style={{ overflow: 'hidden' }}>
@@ -62,7 +61,7 @@ export function FacilityCard({ facility, onPress }: { facility: Facility; onPres
   );
 }
 
-/** Compact horizontal card (home screen carousel, like the "Events" cards in the reference). */
+/** Compact card for the home screen carousel. */
 export function FacilityMiniCard({ facility, onPress }: { facility: Facility; onPress: () => void }) {
   return (
     <Card onPress={onPress} padded={false} style={{ width: 210, overflow: 'hidden' }}>
@@ -84,8 +83,10 @@ export function Meta({ icon, text, color = colors.textSecondary }: { icon: IconN
   );
 }
 
-/** Reservation as a timeline entry: time on the left, card on the right (reference: Calendar & Events). */
-/** `showDay` adds the day (Today / Tomorrow / Sat 28 Nov) above the time when a list spans several days. */
+/**
+ * Reservation as a timeline entry: time on the left, card on the right.
+ * `showDay` adds the day (Today / Tomorrow / Sat 28 Nov) above the time when a list spans several days.
+ */
 export function ReservationTimelineItem({ reservation, onPress, last, showUser, showDay }: { reservation: Reservation; onPress: () => void; last?: boolean; showUser?: boolean; showDay?: boolean }) {
   const active = reservation.status === 'Approved' || reservation.status === 'Pending';
   return (
@@ -112,7 +113,6 @@ export function ReservationTimelineItem({ reservation, onPress, last, showUser, 
   );
 }
 
-/** Reservation as a regular list card. */
 /**
  * A tappable card that may carry its own action buttons. Buttons can't sit inside another button
  * (invalid on web, confusing for screen readers), so with actions only the content area is tappable.

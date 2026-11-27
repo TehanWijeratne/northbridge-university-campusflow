@@ -40,7 +40,7 @@ export default function Login() {
       const user = await signIn(values.email.trim(), values.password, remember);
       if (user.role !== portal) toast(`Signed in as ${user.role === 'admin' ? 'an administrator' : 'a student'}`, 'info');
       else toast(`Welcome back, ${user.name.split(' ')[0]}!`);
-      // Navigation happens automatically: the Stack.Protected guards react to the new user.
+      // No navigation here: the Stack.Protected guards in app/_layout.tsx switch screens when the user changes.
     } catch (e) {
       const err = toApiError(e);
       setFormError(err.message);
@@ -58,10 +58,6 @@ export default function Login() {
       confirmText: 'Got it',
       cancelText: 'Close',
     });
-
-  // Development only: fills a demo email. Passwords are never stored in the app (see README > Demo accounts).
-  const fillDemo = () =>
-    setValues((v) => ({ ...v, email: portal === 'admin' ? 'admin@northbridge.edu' : 'peter.jackson@student.northbridge.edu' }));
 
   return (
     <AuthShell>
@@ -109,12 +105,6 @@ export default function Login() {
 
       <Button title={portal === 'admin' ? 'Sign in to admin console' : 'Sign in'} onPress={submit} loading={loading} />
 
-      {__DEV__ && (
-        <Pressable onPress={fillDemo} style={styles.demo} accessibilityRole="button">
-          <Text style={[type.smallMedium, { color: colors.accentInk }]}>Fill demo {portal} email</Text>
-        </Pressable>
-      )}
-
       <View style={styles.bottom}>
         {portal === 'student' ? (
           <AuthSwitch text="Don't have an account?" action="Create an account" onPress={() => router.replace('/register')} />
@@ -130,6 +120,5 @@ const styles = StyleSheet.create({
   form: { gap: spacing.lg },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   forgot: { fontFamily: fonts.medium, fontSize: 13, color: colors.primary },
-  demo: { alignSelf: 'center', backgroundColor: colors.accentSoft, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999, marginTop: -spacing.sm },
   bottom: { flex: 1, justifyContent: 'flex-end', paddingBottom: spacing.lg },
 });

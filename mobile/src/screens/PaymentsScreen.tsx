@@ -43,7 +43,6 @@ export default function PaymentsScreen() {
         refreshControl={<RefreshControl refreshing={list.refreshing} onRefresh={refresh} tintColor={colors.primary} />}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Summary */}
         <View style={styles.px}>
           <View style={styles.summary}>
             <SummaryCell label={isAdmin ? 'Collected' : 'Paid'} value={s ? money(s.paid.total) : '—'} color={colors.success} />

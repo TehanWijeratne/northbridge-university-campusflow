@@ -99,7 +99,6 @@ export default function VisitorDetail() {
 
   return (
     <Screen header={<Header title="Visitor" subtitle={v.passCode} right={isAdmin && (v.status === 'Pending' || v.status === 'Approved') ? <Button title="Edit" size="sm" variant="ghost" full={false} onPress={() => router.push(editHref)} /> : undefined} />} footer={footer ? <Footer>{footer}</Footer> : undefined}>
-      {/* Digital visitor pass */}
       <LinearGradient colors={showPass ? gradients.primary : (['#9A94AD', '#6F6A80'] as const)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.pass}>
         <View style={styles.passTop}>
           <Logo size={38} inverted />

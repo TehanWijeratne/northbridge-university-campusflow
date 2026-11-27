@@ -88,11 +88,11 @@ export default function PaymentDetail() {
         <InfoRow icon="document-text-outline" label="Notes" value={p.notes || null} last />
       </Card>
 
-      <Text style={[type.caption, { textAlign: 'center' }]}>CampusFlow payments are simulated for demonstration. No real money is transferred.</Text>
+      <Text style={[type.caption, { textAlign: 'center' }]}>CampusFlow payments are simulated. No real money is transferred.</Text>
 
       <Sheet visible={checkout} onClose={() => setCheckout(false)} title="Checkout">
         <View style={{ paddingHorizontal: spacing.lg, gap: spacing.lg }}>
-          <Banner tone="info" icon="flask-outline" text="Demo checkout — no card details are collected and nothing is charged." />
+          <Banner tone="info" icon="flask-outline" text="Simulated checkout — no card details are collected and nothing is charged." />
           <View style={styles.checkoutRow}>
             <Text style={type.body}>{p.description}</Text>
             <Text style={type.h2}>{formatMoney(p.amount, p.currency)}</Text>

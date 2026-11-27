@@ -49,7 +49,6 @@ export default function BookingsScreen() {
 
       {view === 'calendar' ? (
         <View style={{ paddingBottom: spacing.md }}>
-          {/* Big date header (reference: Schedule screen) */}
           <View style={styles.dateHead}>
             <Text style={styles.dateNum}>{String(fromISODate(day).getDate()).padStart(2, '0')}</Text>
             <View>
@@ -97,7 +96,7 @@ export default function BookingsScreen() {
           ) : (list.data ?? []).length === 0 ? (
             <EmptyState
               icon="calendar-outline"
-              title={status ? `No ${status.toLowerCase()} bookings` : 'No bookings yet'}
+              title={status ? `No ${status.toLowerCase()} bookings` : isAdmin ? 'No bookings yet' : "You don't have any reservations yet"}
               message={isAdmin && status === 'Pending' ? 'All caught up — nothing waiting for review.' : undefined}
               action={!isAdmin ? 'Browse facilities' : undefined}
               onAction={() => router.push('/facilities')}

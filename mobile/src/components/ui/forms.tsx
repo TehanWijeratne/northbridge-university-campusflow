@@ -238,7 +238,7 @@ export function TimeField({ label, value, onChange, error, required, from = '06:
   return <SelectField label={label} value={value} onChange={onChange} options={slots} placeholder="Choose a time" icon="time-outline" error={error} required={required} />;
 }
 
-// ---------- Horizontal week strip (reference: Mon 1 / Tue 2 … with highlighted day) ----------
+// ---------- Horizontal week strip ----------
 export function DateStrip({ value, onChange, days = 14, start = new Date(), marked }: { value: string; onChange: (v: string) => void; days?: number; start?: Date; marked?: Set<string> }) {
   const list = useMemo(() => Array.from({ length: days }, (_, i) => addDays(start, i)), [days, start]);
   return (

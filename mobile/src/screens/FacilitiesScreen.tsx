@@ -78,8 +78,8 @@ export default function FacilitiesScreen() {
           ListEmptyComponent={
             <EmptyState
               icon="business-outline"
-              title="No facilities found"
-              message={search || category ? 'Try a different search or category.' : isAdmin ? 'Add the first campus facility.' : 'Check back soon.'}
+              title={search || category ? 'No facilities found' : 'No facilities are currently available'}
+              message={search || category ? 'Try a different search or category.' : isAdmin ? 'Add the first campus facility.' : 'Bookable spaces will appear here once they are added.'}
               action={isAdmin ? 'Add facility' : search || category ? 'Clear filters' : undefined}
               onAction={isAdmin ? () => router.push('/admin/facility-form') : () => { setSearch(''); setCategory(''); }}
             />

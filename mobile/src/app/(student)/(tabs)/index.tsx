@@ -37,7 +37,6 @@ export default function StudentHome() {
 
   return (
     <Screen refreshing={refreshing} onRefresh={refresh} contentStyle={{ paddingHorizontal: 0, paddingBottom: TAB_BAR_SPACE, gap: spacing.xl }}>
-      {/* Top bar: one greeting, by name */}
       <View style={styles.topBar}>
         {!wide && <Logo size={40} />}
         <View style={{ flex: 1 }}>
@@ -61,7 +60,6 @@ export default function StudentHome() {
             <NextUp data={data} onOpen={(href) => router.push(href)} />
           </View>
 
-          {/* Quick actions */}
           <View style={[styles.px, styles.quickRow, wide && { gap: spacing.md }]}>
             {QUICK_ACTIONS.map((a) => (
               <Pressable key={a.label} onPress={() => router.push(a.href)} style={({ pressed }) => [styles.quick, wide && styles.quickWide, pressed && { opacity: 0.8 }]} accessibilityRole="button">
@@ -73,7 +71,6 @@ export default function StudentHome() {
             ))}
           </View>
 
-          {/* Summary cards */}
           <View style={[styles.px, { flexDirection: 'row', gap: spacing.md }]}>
             <Card style={{ flex: 1 }} onPress={() => router.push('/payments')}>
               <View style={styles.summaryHead}>
@@ -103,7 +100,6 @@ export default function StudentHome() {
             </View>
           )}
 
-          {/* News & Events (reference: News / Events tabs on the main screen) */}
           <View style={[styles.px, { gap: spacing.md }]}>
             <SectionHeader title="News & events" action="See all" onAction={() => router.push('/news')} style={{ marginBottom: 0 }} />
             <Segmented value={feed} onChange={setFeed} options={[{ value: 'News', label: 'News' }, { value: 'Event', label: 'Events' }]} />
@@ -118,11 +114,10 @@ export default function StudentHome() {
                 ))}
               </View>
             ) : (
-              <Card><EmptyState compact icon="newspaper-outline" title={feed === 'News' ? 'No news yet' : 'No upcoming events'} message="Check back soon." /></Card>
+              <Card><EmptyState compact icon="newspaper-outline" title={feed === 'News' ? 'No announcements available' : 'No upcoming events at the moment'} /></Card>
             )}
           </View>
 
-          {/* Popular facilities carousel (reference: "Events" cards) */}
           <View>
             <SectionHeader title="Popular facilities" action="View all" onAction={() => router.push('/facilities')} style={styles.px} />
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm }}>
@@ -132,7 +127,6 @@ export default function StudentHome() {
             </ScrollView>
           </View>
 
-          {/* Campus card (reference: university hero) */}
           <View style={styles.px}>
             <Card padded={false} style={{ overflow: 'hidden' }}>
               <Image source={{ uri: BRAND.campusImage }} style={{ height: 120 }} contentFit="cover" transition={200} accessibilityLabel="Harbourside Campus" />

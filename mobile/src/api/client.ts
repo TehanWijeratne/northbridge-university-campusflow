@@ -16,7 +16,7 @@ export function setUnauthorizedHandler(fn: (() => void) | null) {
   onUnauthorized = fn;
 }
 
-// Attach the JWT to every request (this is what makes protected routes work)
+// Attach the JWT to every request
 api.interceptors.request.use((config) => {
   if (authToken) config.headers.Authorization = `Bearer ${authToken}`;
   return config;

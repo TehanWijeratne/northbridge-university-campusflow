@@ -34,7 +34,6 @@ export function useApi<T>(fetcher: () => Promise<T>, deps: unknown[] = []) {
     }
   }, []);
 
-  // Reload when dependencies (e.g. filters) change
   useEffect(() => {
     void load(first.current ? 'initial' : 'silent');
     first.current = false;

@@ -95,7 +95,6 @@ export default function AdminDashboard() {
           </View>
           </View>
 
-          {/* 7-day booking load */}
           <Card>
             <SectionHeader title="Bookings · next 7 days" />
             <WeekChart days={data.reservationsNext7Days} />
