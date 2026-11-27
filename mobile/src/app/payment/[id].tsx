@@ -62,7 +62,7 @@ export default function PaymentDetail() {
       </View>
     </Footer>
   ) : due ? (
-    <Footer><Button title={`Pay ${formatMoney(p.amount, p.currency)}`} icon="card-outline" variant="accent" onPress={() => setCheckout(true)} /></Footer>
+    <Footer><Button title={`Pay ${formatMoney(p.amount, p.currency)}`} icon="card-outline" onPress={() => setCheckout(true)} /></Footer>
   ) : null;
 
   return (

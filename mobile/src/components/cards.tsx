@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { Complaint, Facility, Payment, Reservation, Staff, Visitor } from '@/api/types';
 import { formatDate, formatMoney, formatTime, relativeDay, timeAgo } from '@/lib/format';
@@ -112,19 +113,37 @@ export function ReservationTimelineItem({ reservation, onPress, last, showUser, 
 }
 
 /** Reservation as a regular list card. */
-export function ReservationCard({ reservation, onPress, showUser }: { reservation: Reservation; onPress: () => void; showUser?: boolean }) {
+/**
+ * A tappable card that may carry its own action buttons. Buttons can't sit inside another button
+ * (invalid on web, confusing for screen readers), so with actions only the content area is tappable.
+ */
+function ActionCard({ onPress, actions, children }: { onPress: () => void; actions?: ReactNode; children: ReactNode }) {
+  if (!actions) return <Card onPress={onPress}>{children}</Card>;
   return (
-    <Card onPress={onPress} style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}>
-      <FacilityImage facility={reservation.facility} style={{ width: 60, height: 60 }} rounded={12} />
-      <View style={{ flex: 1, gap: 3 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-          <Text style={[type.h3, { flex: 1 }]} numberOfLines={1}>{reservation.facility.name}</Text>
-          <Badge label={reservation.status} />
-        </View>
-        <Meta icon="calendar-outline" text={`${relativeDay(reservation.date)} · ${formatTime(reservation.startTime)}–${formatTime(reservation.endTime)}`} />
-        {showUser ? <Meta icon="person-outline" text={`${reservation.user.name} (${reservation.user.studentId ?? '—'})`} /> : <Text style={type.small} numberOfLines={1}>{reservation.purpose}</Text>}
-      </View>
+    <Card padded={false}>
+      <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [{ padding: spacing.lg, paddingBottom: spacing.md, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg }, pressed && { backgroundColor: colors.surfaceAlt }]}>
+        {children}
+      </Pressable>
+      <View style={styles.cardActions}>{actions}</View>
     </Card>
+  );
+}
+
+export function ReservationCard({ reservation, onPress, showUser, actions }: { reservation: Reservation; onPress: () => void; showUser?: boolean; actions?: ReactNode }) {
+  return (
+    <ActionCard onPress={onPress} actions={actions}>
+      <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}>
+        <FacilityImage facility={reservation.facility} style={{ width: 60, height: 60 }} rounded={12} />
+        <View style={{ flex: 1, gap: 3 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+            <Text style={[type.h3, { flex: 1 }]} numberOfLines={1}>{reservation.facility.name}</Text>
+            <Badge label={reservation.status} />
+          </View>
+          <Meta icon="calendar-outline" text={`${relativeDay(reservation.date)} · ${formatTime(reservation.startTime)}–${formatTime(reservation.endTime)}`} />
+          {showUser ? <Meta icon="person-outline" text={`${reservation.user.name} (${reservation.user.studentId ?? '—'})`} /> : <Text style={type.small} numberOfLines={1}>{reservation.purpose}</Text>}
+        </View>
+      </View>
+    </ActionCard>
   );
 }
 
@@ -182,22 +201,24 @@ export function ComplaintCard({ complaint, onPress, showUser }: { complaint: Com
   );
 }
 
-export function VisitorCard({ visitor, onPress, showHost }: { visitor: Visitor; onPress: () => void; showHost?: boolean }) {
+export function VisitorCard({ visitor, onPress, showHost, actions }: { visitor: Visitor; onPress: () => void; showHost?: boolean; actions?: ReactNode }) {
   const host = visitor.hostType === 'Self'
     ? (showHost ? `Visiting ${visitor.registeredBy.name}` : 'Visiting you')
     : visitor.hostType === 'Staff' && visitor.hostStaff
       ? `Visiting ${visitor.hostStaff.title} ${visitor.hostStaff.lastName}`
       : `Visiting ${visitor.hostDepartment}`;
   return (
-    <Card onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-      <Avatar name={visitor.visitorName} size={46} />
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text style={type.h3} numberOfLines={1}>{visitor.visitorName}</Text>
-        <Text style={type.small} numberOfLines={1}>{host}</Text>
-        <Meta icon="calendar-outline" text={`${relativeDay(visitor.visitDate)} · ${formatTime(visitor.expectedArrival)}`} />
+    <ActionCard onPress={onPress} actions={actions}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+        <Avatar name={visitor.visitorName} size={46} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={type.h3} numberOfLines={1}>{visitor.visitorName}</Text>
+          <Text style={type.small} numberOfLines={1}>{host}</Text>
+          <Meta icon="calendar-outline" text={`${relativeDay(visitor.visitDate)} · ${formatTime(visitor.expectedArrival)}`} />
+        </View>
+        <Badge label={visitor.status} />
       </View>
-      <Badge label={visitor.status} />
-    </Card>
+    </ActionCard>
   );
 }
 
@@ -218,6 +239,7 @@ export function StaffRow({ staff, onPress }: { staff: Staff; onPress: () => void
 
 const styles = StyleSheet.create({
   facilityOverlay: { position: 'absolute', top: spacing.md, left: spacing.md },
+  cardActions: { flexDirection: 'row', gap: spacing.sm, marginHorizontal: spacing.lg, paddingVertical: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.divider },
   metaRow: { flexDirection: 'row', gap: spacing.md, flexWrap: 'wrap' },
   timelineRow: { flexDirection: 'row', alignItems: 'stretch', minHeight: 96 },
   timelineLeft: { width: 18, alignItems: 'center', paddingTop: 22 },

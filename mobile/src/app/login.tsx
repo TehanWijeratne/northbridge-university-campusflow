@@ -65,7 +65,7 @@ export default function Login() {
 
   return (
     <AuthShell>
-      <AuthHero title="Welcome Back" subtitle="Sign in to access your CampusFlow account" />
+      <AuthHero title="Welcome back" subtitle="Sign in to access your CampusFlow account" />
 
       <Segmented
         value={portal}
@@ -107,7 +107,7 @@ export default function Login() {
         </View>
       </View>
 
-      <Button title={portal === 'admin' ? 'Sign in to admin console' : 'Log In'} onPress={submit} loading={loading} />
+      <Button title={portal === 'admin' ? 'Sign in to admin console' : 'Sign in'} onPress={submit} loading={loading} />
 
       {__DEV__ && (
         <Pressable onPress={fillDemo} style={styles.demo} accessibilityRole="button">
@@ -117,7 +117,7 @@ export default function Login() {
 
       <View style={styles.bottom}>
         {portal === 'student' ? (
-          <AuthSwitch text="Don't have an account?" action="Sign Up" onPress={() => router.replace('/register')} />
+          <AuthSwitch text="Don't have an account?" action="Create an account" onPress={() => router.replace('/register')} />
         ) : (
           <Text style={[type.small, { textAlign: 'center' }]}>Administrator accounts are issued by Northbridge IT Services.</Text>
         )}

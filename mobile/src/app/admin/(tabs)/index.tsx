@@ -5,13 +5,14 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { dashboardApi } from '@/api/services';
 import { Logo } from '@/components/Brand';
 import { useResponsive } from '@/lib/layout';
-import { FacilityImage } from '@/components/cards';
+import { ReservationQuickActions } from '@/components/QuickActions';
+import { ReservationCard } from '@/components/cards';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { Screen } from '@/components/ui/Screen';
-import { Avatar, Badge, Card, EmptyState, ErrorState, IconButton, LoadingState, SectionHeader, StatTile } from '@/components/ui/primitives';
+import { Avatar, Badge, Card, EmptyState, ErrorState, IconButton, ListRow, LoadingState, SectionHeader, StatTile } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
 import { useApi } from '@/hooks/useApi';
-import { compactMoney, dayShort, formatTime, fromISODate, greeting, relativeDay, timeAgo } from '@/lib/format';
+import { compactMoney, dayShort, fromISODate, greeting, relativeDay, timeAgo } from '@/lib/format';
 import { colors, fonts, gradients, radius, spacing, type } from '@/theme';
 
 /** Administrative dashboard - campus activity at a glance. */
@@ -28,7 +29,7 @@ export default function AdminDashboard() {
       <View style={styles.topBar}>
         {!wide && <Logo size={40} />}
         <View style={{ flex: 1 }}>
-          <Text style={type.caption}>{greeting()}, {user?.name.split(' ')[0]}</Text>
+          <Text style={type.caption}>{greeting()}</Text>
           <Text style={type.h3}>Admin console</Text>
         </View>
         <IconButton icon="notifications-outline" label="Pending approvals" badge={pendingTotal} onPress={() => router.push('/admin/bookings')} />
@@ -43,7 +44,31 @@ export default function AdminDashboard() {
         <ErrorState message={error?.message ?? 'Unknown error'} onRetry={reload} />
       ) : (
         <>
-          {/* Hero: money + to-do (lime highlight for the overdue figure) */}
+          {/* What needs the admin first: pending items, actionable in place */}
+          <View style={{ gap: spacing.md }}>
+            <SectionHeader title="Needs your approval" action={data.counts.pendingReservations ? `See all ${data.counts.pendingReservations}` : undefined} onAction={() => router.push('/admin/bookings')} style={{ marginBottom: 0 }} />
+            {data.recentReservations.length === 0 && !data.counts.pendingVisitors && !data.counts.highPriority ? (
+              <Card><EmptyState compact icon="checkmark-done-circle-outline" title="All caught up" message="No bookings or visitors waiting for review." /></Card>
+            ) : (
+              <>
+                {data.recentReservations.slice(0, 3).map((r) => (
+                  <ReservationCard key={r._id} reservation={r} showUser onPress={() => router.push(`/reservation/${r._id}`)} actions={r.status === 'Pending' ? <ReservationQuickActions reservation={r} onDone={refresh} /> : undefined} />
+                ))}
+                {(data.counts.pendingVisitors > 0 || data.counts.highPriority > 0) && (
+                  <Card padded={false}>
+                    {data.counts.pendingVisitors > 0 && (
+                      <ListRow icon="id-card-outline" iconColor={colors.warning} iconBg={colors.warningSoft} title={`${data.counts.pendingVisitors} visitor${data.counts.pendingVisitors === 1 ? '' : 's'} waiting for approval`} subtitle="Visitor desk" onPress={() => router.push('/admin/visitors')} last={!data.counts.highPriority} />
+                    )}
+                    {data.counts.highPriority > 0 && (
+                      <ListRow icon="flag-outline" iconColor={colors.danger} iconBg={colors.dangerSoft} title={`${data.counts.highPriority} high-priority request${data.counts.highPriority === 1 ? '' : 's'}`} subtitle="Maintenance & complaints" onPress={() => router.push('/admin/requests')} last />
+                    )}
+                  </Card>
+                )}
+              </>
+            )}
+          </View>
+
+          {/* Campus money (lime highlight for the overdue figure) */}
           <LinearGradient colors={gradients.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
             <View style={styles.heroCircle} />
             <Text style={styles.heroLabel}>Fees collected</Text>
@@ -75,26 +100,6 @@ export default function AdminDashboard() {
             <SectionHeader title="Bookings · next 7 days" />
             <WeekChart days={data.reservationsNext7Days} />
           </Card>
-
-          <View>
-            <SectionHeader title="Awaiting approval" action="See all" onAction={() => router.push('/admin/bookings')} />
-            {data.recentReservations.length === 0 ? (
-              <Card><EmptyState compact icon="checkmark-done-circle-outline" title="All caught up" message="No booking requests waiting." /></Card>
-            ) : (
-              <Card padded={false}>
-                {data.recentReservations.map((r, i) => (
-                  <Pressable key={r._id} onPress={() => router.push(`/reservation/${r._id}`)} style={({ pressed }) => [styles.row, i > 0 && styles.rowBorder, pressed && { backgroundColor: colors.surfaceAlt }]} accessibilityRole="button">
-                    <FacilityImage facility={r.facility} style={{ width: 44, height: 44 }} rounded={10} />
-                    <View style={{ flex: 1 }}>
-                      <Text style={type.bodyMedium} numberOfLines={1}>{r.facility.name}</Text>
-                      <Text style={type.small} numberOfLines={1}>{r.user.name} · {relativeDay(r.date)} {formatTime(r.startTime)}</Text>
-                    </View>
-                    <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-                  </Pressable>
-                ))}
-              </Card>
-            )}
-          </View>
 
           <View>
             <SectionHeader title="Latest open requests" action="See all" onAction={() => router.push('/admin/requests')} />

@@ -110,6 +110,7 @@ export function Chip({ label, selected, onPress, icon, count }: { label: string;
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
       onPress={onPress}
+      hitSlop={{ top: 4, bottom: 4 }}
       style={({ pressed }) => [styles.chip, selected && styles.chipSelected, pressed && { opacity: 0.8 }]}
     >
       {icon && <Ionicons name={icon} size={14} color={selected ? '#fff' : colors.textSecondary} />}
@@ -119,12 +120,15 @@ export function Chip({ label, selected, onPress, icon, count }: { label: string;
   );
 }
 
-export function ChipRow<T extends string>({ options, value, onChange, allLabel = 'All', counts, style }: {
+export function ChipRow<T extends string>({ options, value, onChange, allLabel = 'All', counts, style, leading }: {
   options: readonly T[]; value: T | ''; onChange: (v: T | '') => void; allLabel?: string | null; counts?: Partial<Record<string, number>>; style?: StyleProp<ViewStyle>;
+  /** Rendered before the chips, e.g. a FilterButton. */
+  leading?: ReactNode;
 }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[{ gap: spacing.sm, paddingHorizontal: spacing.lg }, style]}>
-      {allLabel !== null && <Chip label={allLabel} selected={value === ''} onPress={() => onChange('')} />}
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[{ gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: 4 }, style]}>
+      {leading}
+      {allLabel !== null &&<Chip label={allLabel} selected={value === ''} onPress={() => onChange('')} />}
       {options.map((o) => (
         <Chip key={o} label={o} selected={value === o} onPress={() => onChange(value === o && allLabel !== null ? '' : o)} count={counts?.[o]} />
       ))}
@@ -132,7 +136,7 @@ export function ChipRow<T extends string>({ options, value, onChange, allLabel =
   );
 }
 
-// ---------- Segmented control (like the Feed / Events toggle in the reference) ----------
+// ---------- Segmented control: the selected segment is a raised white tab with blue text ----------
 export function Segmented<T extends string>({ options, value, onChange, style }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; style?: StyleProp<ViewStyle> }) {
   return (
     <View style={[styles.segment, style]} accessibilityRole="tablist">
@@ -140,7 +144,7 @@ export function Segmented<T extends string>({ options, value, onChange, style }:
         const active = o.value === value;
         return (
           <Pressable key={o.value} accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => onChange(o.value)} style={[styles.segmentItem, active && styles.segmentItemActive]}>
-            <Text style={[styles.segmentText, active && { color: colors.onAccent, fontFamily: fonts.semibold }]}>{o.label}</Text>
+            <Text style={[styles.segmentText, active && styles.segmentTextActive]}>{o.label}</Text>
           </Pressable>
         );
       })}
@@ -150,7 +154,8 @@ export function Segmented<T extends string>({ options, value, onChange, style }:
 
 // ---------- Avatar ----------
 export function Avatar({ name, uri, size = 44, style }: { name: string; uri?: string | null; size?: number; style?: StyleProp<ViewStyle> }) {
-  const palette = [colors.primary, '#0891B2', '#16A34A', '#CA8A04', '#DB2777', colors.primaryDark];
+  // Every fill keeps white initials readable (>= 4.5:1).
+  const palette = [colors.primary, colors.info, colors.success, colors.warning, '#BE185D', colors.primaryDark];
   const bg = palette[name.split('').reduce((a, c) => a + c.charCodeAt(0), 0) % palette.length];
   return (
     <View style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }, style]}>
@@ -206,7 +211,7 @@ export function ListRow({ icon, iconColor = colors.primary, iconBg = colors.prim
         <Text style={type.bodyMedium}>{title}</Text>
         {!!subtitle && <Text style={type.small}>{subtitle}</Text>}
       </View>
-      {right ?? (onPress && <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />)}
+      {right ?? (onPress && <Ionicons name="chevron-forward" size={18} color={colors.iconMuted} />)}
     </Pressable>
   );
 }
@@ -288,7 +293,7 @@ export const styles = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...shadow.card },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 4, borderRadius: radius.pill, alignSelf: 'flex-start' },
   badgeDotSmall: { width: 6, height: 6, borderRadius: 3 },
-  badgeText: { fontFamily: fonts.medium, fontSize: 11 },
+  badgeText: { fontFamily: fonts.medium, fontSize: 12 },
   badgeDot: { position: 'absolute', top: 2, right: 2, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
   badgeDotText: { color: colors.onAccent, fontSize: 9, fontFamily: fonts.bold },
   chip: {
@@ -297,11 +302,12 @@ export const styles = StyleSheet.create({
   },
   chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipText: { fontFamily: fonts.medium, fontSize: 13, color: colors.textSecondary },
-  chipCount: { fontFamily: fonts.medium, fontSize: 11, color: colors.textMuted },
-  segment: { flexDirection: 'row', backgroundColor: colors.divider, borderRadius: radius.pill, padding: 5 },
-  segmentItem: { flex: 1, height: 42, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  segmentItemActive: { backgroundColor: colors.accent, ...shadow.card },
+  chipCount: { fontFamily: fonts.medium, fontSize: 12, color: colors.textMuted },
+  segment: { flexDirection: 'row', backgroundColor: colors.divider, borderRadius: radius.pill, padding: 4 },
+  segmentItem: { flex: 1, height: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  segmentItemActive: { backgroundColor: colors.surface, ...shadow.card },
   segmentText: { fontFamily: fonts.medium, fontSize: 14, color: colors.textSecondary },
+  segmentTextActive: { color: colors.primary, fontFamily: fonts.semibold },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
   infoRowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },

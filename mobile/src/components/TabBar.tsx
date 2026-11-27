@@ -4,14 +4,15 @@ import { colors, fonts } from '@/theme';
 import type { IconName } from './ui/primitives';
 
 /**
- * Blue bottom bar where the active tab sits in a white pill - matches the reference design.
+ * White bottom bar: the active tab gets a soft blue indicator behind a filled blue icon and a
+ * blue label; inactive tabs are outlined icons in secondary text colour.
  * Implemented with the standard Tabs options so navigation behaviour stays native.
  */
 export function tabIcon(icon: IconName, activeIcon: IconName) {
   function TabIcon({ focused }: { focused: boolean }) {
     return (
       <View style={[styles.pill, focused && styles.pillActive]}>
-        <Ionicons name={focused ? activeIcon : icon} size={21} color={focused ? colors.primary : 'rgba(255,255,255,0.82)'} />
+        <Ionicons name={focused ? activeIcon : icon} size={22} color={focused ? colors.primary : colors.textSecondary} />
       </View>
     );
   }
@@ -25,32 +26,31 @@ export function tabIconNames(fn: unknown): { icon: IconName; activeIcon: IconNam
 
 export const tabScreenOptions = {
   headerShown: false,
-  tabBarActiveTintColor: '#FFFFFF',
-  tabBarInactiveTintColor: 'rgba(255,255,255,0.72)',
+  tabBarActiveTintColor: colors.primary,
+  tabBarInactiveTintColor: colors.textSecondary,
   tabBarStyle: {
-    backgroundColor: colors.primary,
-    borderTopWidth: 0,
-    height: Platform.OS === 'ios' ? 92 : 80,
+    backgroundColor: colors.surface,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+    height: Platform.OS === 'ios' ? 90 : 76,
     paddingTop: 8,
-    paddingBottom: Platform.OS === 'ios' ? 28 : 12,
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
+    paddingBottom: Platform.OS === 'ios' ? 28 : 10,
     position: 'absolute' as const,
     shadowColor: colors.primaryDark,
-    shadowOpacity: 0.25,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: -4 },
-    elevation: 12,
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: -2 },
+    elevation: 8,
   },
-  tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 11, lineHeight: 15, marginTop: 4 },
+  tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16, marginTop: 4 },
   tabBarItemStyle: { height: 58 },
   sceneStyle: { backgroundColor: colors.background },
 };
 
-/** Bottom padding for tab screens so content isn't hidden behind the floating bar. */
-export const TAB_BAR_SPACE = 110;
+/** Bottom padding for tab screens so content isn't hidden behind the bar. */
+export const TAB_BAR_SPACE = 104;
 
 const styles = StyleSheet.create({
-  pill: { width: 52, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  pillActive: { backgroundColor: '#FFFFFF' },
+  pill: { width: 56, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  pillActive: { backgroundColor: colors.primarySoft },
 });

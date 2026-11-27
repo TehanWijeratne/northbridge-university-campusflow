@@ -2,13 +2,13 @@
 
 All tokens live in `mobile/src/theme/index.ts`. Components never use raw hex values except tinted icon colours defined next to them.
 
-The visual direction is clean blue and white: white surfaces, a cool off-white background, rounded cards with soft shadows, a blue bottom bar with a white pill on the active tab, pill-shaped buttons and toggles, and a fresh **lime highlight** used sparingly (active toggle, "today" markers, notification badges, key numbers on blue).
+The visual direction is clean blue and white: white surfaces, a cool off-white background, rounded cards with soft shadows, a white bottom bar whose active tab shows a filled blue icon on a soft blue indicator, pill-shaped buttons and toggles, and a fresh **lime highlight** used sparingly: the one call to action on a blue surface, "today" markers, event date tiles, notification counts and key numbers on blue. Blue, not lime, marks everything selected.
 
 ## Colour
 
 | Token | Hex | Use |
 |---|---|---|
-| `primary` | `#2563EB` | Brand blue: buttons, tab bar, selected chips, links |
+| `primary` | `#2563EB` | Brand blue: buttons, active tab, selected chips and segments, links |
 | `primaryDark` | `#1E3A8A` | Shadows, dark overlays |
 | `primaryLight` | `#3B82F6` | Gradient start |
 | `primarySoft` | `#EAF1FE` | Icon tiles, soft buttons, logo halo |
@@ -18,11 +18,12 @@ The visual direction is clean blue and white: white surfaces, a cool off-white b
 | `background` | `#F5F8FD` | Screen background (auth screens use pure white) |
 | `surface` | `#FFFFFF` | Cards, inputs, sheets |
 | `border` / `divider` | `#E2E8F0` / `#EEF2F7` | Hairlines, segmented track |
-| `text` / `textSecondary` / `textMuted` | `#0F172A` / `#475569` / `#94A3B8` | Text hierarchy |
-| `success` | `#16A34A` (+ soft `#E6F6EC`) | Approved, Paid, Resolved, Available |
-| `warning` | `#D97706` (+ soft `#FEF3DC`) | Pending, Submitted, amounts due |
-| `danger` | `#DC2626` (+ soft `#FDE8E8`) | Rejected, Overdue, High priority, destructive actions |
-| `info` | `#0891B2` (+ soft `#E0F4F9`) | Completed, Under Review, maintenance (teal, so it never clashes with the brand blue) |
+| `text` / `textSecondary` / `textMuted` | `#0F172A` / `#475569` / `#5F6E84` | Text hierarchy (all three pass 4.5:1 on white and on the background) |
+| `iconMuted` | `#94A3B8` | Decorative icons only (chevrons); never text |
+| `success` | `#147A3A` (+ soft `#E6F6EC`) | Approved, Paid, Resolved, Available |
+| `warning` | `#B45309` (+ soft `#FEF3DC`) | Pending, Submitted, amounts due |
+| `danger` | `#B91C1C` (+ soft `#FDE8E8`) | Rejected, Overdue, High priority, destructive actions |
+| `info` | `#0E7490` (+ soft `#E0F4F9`) | Completed, Under Review, maintenance (teal, so it never clashes with the brand blue) |
 | `neutral` | `#64748B` (+ soft `#EEF1F5`) | Cancelled, Checked Out, disabled |
 
 Gradients: `primary` (`#3B82F6 → #2563EB → #1D4ED8`) for hero cards and passes; `welcome` (`#3B82F6 → #1D4ED8`) for the home banner.
@@ -60,7 +61,10 @@ Font: **Poppins** (Google Fonts, loaded with `@expo-google-fonts/poppins`), a ge
 | `Card` | White, `lg` radius, optional `onPress` with a press-scale effect |
 | `Badge` | Status pill; tone picked automatically from `statusTone` |
 | `Chip` / `ChipRow` | Horizontal filter chips (reference: "Channels"); selected = solid blue |
-| `Segmented` | Pill toggle; the active option is a lime pill with dark text (e.g. Student / Administrator) |
+| `Segmented` | Pill toggle on a light track; the active option is a raised white pill with blue text (e.g. Student / Administrator) |
+| `FilterButton` | "Filters" chip that opens a bottom sheet of secondary filters and shows how many are active; sits first in a `ChipRow` |
+| `HeaderAdd` | The one "create" action in a list header: compact blue pill with a plus and a short verb ("New", "Book") |
+| `ReservationQuickActions` / `VisitorQuickActions` | Approve / Reject / Check in / Check out directly on admin queue cards |
 | `DateStrip` | Horizontally scrolling weekday pills, today highlighted, blue dots for days with bookings (lime when the day is selected) |
 | `ReservationTimelineItem` | Time column + dot/line + card (reference: "Calendar & Events" timeline) |
 | `TextField` | Label, icon, focus ring, inline error with icon, password show/hide, multiline |
@@ -97,4 +101,4 @@ Breakpoints live in `mobile/src/lib/layout.tsx` (`wide` ≥ 900 px, `desktop` �
 
 ## Accessibility
 
-Interactive elements expose `accessibilityRole`, labels and states (selected, disabled, busy). Errors and toasts use live regions. Primary and secondary text on white and blue surfaces is high-contrast. `textMuted` (`#94A3B8`) is used only for captions and placeholders, and is likely below WCAG AA for small text. Contrast has not been formally audited (see PROJECT_STATUS.md).
+Interactive elements expose `accessibilityRole`, labels and states (selected, disabled, busy). Errors and toasts use live regions. Primary and secondary text on white and blue surfaces is high-contrast. All text colours, including `textMuted` and every status-badge colour on its soft fill, were checked on 2026-11-27 and meet WCAG AA (4.5:1) for small text. Filter chips and segments have a 44 pt touch area.

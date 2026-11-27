@@ -26,6 +26,8 @@ export default function PaymentsScreen() {
   const summary = useApi(() => paymentApi.summary(), []);
   const list = useApi(() => paymentApi.list({ status, type: ptype, search: q }), [status, ptype, q]);
   const s = summary.data;
+  // Exact amounts for a student's own money; compact campus-wide totals for admins.
+  const money = (n: number) => (isAdmin ? compactMoney(n) : formatMoney(n));
 
   const refresh = () => { summary.refresh(); list.refresh(); };
 
@@ -33,7 +35,7 @@ export default function PaymentsScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <Header
         title={isAdmin ? 'Payment records' : 'Payments'}
-        subtitle="Simulated payments · no real money"
+        subtitle="Simulated · no real money"
         right={isAdmin ? <IconButton icon="add" label="New payment record" bg={colors.primary} color="#fff" onPress={() => router.push('/admin/payment-form')} /> : undefined}
       />
       <ScrollView
@@ -44,11 +46,11 @@ export default function PaymentsScreen() {
         {/* Summary */}
         <View style={styles.px}>
           <View style={styles.summary}>
-            <SummaryCell label={isAdmin ? 'Collected' : 'Paid'} value={s ? compactMoney(s.paid.total) : '—'} color={colors.success} />
+            <SummaryCell label={isAdmin ? 'Collected' : 'Paid'} value={s ? money(s.paid.total) : '—'} color={colors.success} />
             <View style={styles.divider} />
-            <SummaryCell label="Outstanding" value={s ? compactMoney(s.outstanding) : '—'} color={colors.warning} />
+            <SummaryCell label="Outstanding" value={s ? money(s.outstanding) : '—'} color={colors.warning} />
             <View style={styles.divider} />
-            <SummaryCell label="Overdue" value={s ? compactMoney(s.overdue.total) : '—'} color={colors.danger} />
+            <SummaryCell label="Overdue" value={s ? money(s.overdue.total) : '—'} color={colors.danger} />
           </View>
         </View>
 
@@ -73,7 +75,7 @@ export default function PaymentsScreen() {
         )}
 
         {!isAdmin && s && s.overdue.count > 0 && (
-          <Banner style={{ marginHorizontal: spacing.lg }} tone="danger" icon="alert-circle" text={`You have ${s.overdue.count} overdue payment(s). Please settle them to avoid a hold on your account.`} />
+          <Banner style={{ marginHorizontal: spacing.lg }} tone="danger" icon="alert-circle" text={s.overdue.count === 1 ? 'You have 1 overdue payment. Settle it to avoid a hold on your account.' : `You have ${s.overdue.count} overdue payments. Settle them to avoid a hold on your account.`} />
         )}
 
         {isAdmin && (

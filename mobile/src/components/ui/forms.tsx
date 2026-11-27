@@ -356,6 +356,50 @@ export function MultiImageField({ label, images, onChange, max = 3, onError, exi
   );
 }
 
+// ---------- Filters: one button that opens a sheet, so secondary filters don't stack above the list ----------
+export interface FilterGroup { label: string; value: string; options: (Option | string)[]; onChange: (v: string) => void; anyLabel?: string }
+
+/** A chip that opens the filter sheet; shows how many filters are active. Sits first in a ChipRow. */
+export function FilterButton({ groups, title = 'Filters' }: { groups: FilterGroup[]; title?: string }) {
+  const [open, setOpen] = useState(false);
+  const active = groups.filter((g) => g.value !== '').length;
+  return (
+    <>
+      <Pressable
+        onPress={() => setOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel={active ? `${title}, ${active} active` : title}
+        hitSlop={{ top: 4, bottom: 4 }}
+        style={({ pressed }) => [styles.filterBtn, active > 0 && styles.filterBtnActive, pressed && { opacity: 0.8 }]}
+      >
+        <Ionicons name="options-outline" size={16} color={active ? colors.primary : colors.textSecondary} />
+        <Text style={[styles.filterBtnText, active > 0 && { color: colors.primary }]}>{title}</Text>
+        {active > 0 && <View style={styles.filterCount}><Text style={styles.filterCountText}>{active}</Text></View>}
+      </Pressable>
+      <Sheet visible={open} onClose={() => setOpen(false)} title={title}>
+        <ScrollView contentContainerStyle={{ paddingHorizontal: spacing.lg, gap: spacing.xl, paddingBottom: spacing.lg }}>
+          {groups.map((g) => {
+            const opts = g.options.map((o) => (typeof o === 'string' ? { value: o, label: o } : o));
+            return (
+              <View key={g.label} style={{ gap: spacing.sm }}>
+                <Text style={type.label}>{g.label}</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+                  <Chip label={g.anyLabel ?? 'Any'} selected={g.value === ''} onPress={() => g.onChange('')} />
+                  {opts.map((o) => <Chip key={o.value} label={o.label} selected={g.value === o.value} onPress={() => g.onChange(o.value)} />)}
+                </View>
+              </View>
+            );
+          })}
+        </ScrollView>
+        <View style={styles.filterFooter}>
+          <Button title="Clear all" variant="ghost" full={false} disabled={!active} onPress={() => groups.forEach((g) => g.onChange(''))} style={{ flex: 1 }} />
+          <Button title="Show results" onPress={() => setOpen(false)} full={false} style={{ flex: 2 }} />
+        </View>
+      </Sheet>
+    </>
+  );
+}
+
 export function FormSection({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <View style={styles.formSection}>
@@ -407,5 +451,14 @@ const styles = StyleSheet.create({
   thumb: { width: 88, height: 88, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.primarySoft },
   thumbAdd: { alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.primaryMuted },
   thumbRemove: { position: 'absolute', top: 5, right: 5, width: 22, height: 22, borderRadius: 11, backgroundColor: 'rgba(29,23,48,0.7)', alignItems: 'center', justifyContent: 'center' },
+  filterBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, height: 36, borderRadius: radius.pill,
+    backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border,
+  },
+  filterBtnActive: { backgroundColor: colors.primarySoft, borderColor: colors.primaryMuted },
+  filterBtnText: { fontFamily: fonts.medium, fontSize: 13, color: colors.textSecondary },
+  filterCount: { minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  filterCountText: { color: colors.textOnPrimary, fontFamily: fonts.semibold, fontSize: 11 },
+  filterFooter: { flexDirection: 'row', gap: spacing.md, paddingHorizontal: spacing.lg, paddingTop: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.divider },
   formSection: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.lg, ...shadow.card },
 });

@@ -6,7 +6,7 @@ export default function AdminTabs() {
   const layout = useTabLayout();
   return (
     <Tabs {...layout}>
-      <Tabs.Screen name="index" options={{ title: 'Dashboard', tabBarIcon: tabIcon('speedometer-outline', 'speedometer') }} />
+      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: tabIcon('home-outline', 'home') }} />
       <Tabs.Screen name="facilities" options={{ title: 'Facilities', tabBarIcon: tabIcon('business-outline', 'business') }} />
       <Tabs.Screen name="bookings" options={{ title: 'Bookings', tabBarIcon: tabIcon('calendar-outline', 'calendar') }} />
       <Tabs.Screen name="manage" options={{ title: 'Manage', tabBarIcon: tabIcon('grid-outline', 'grid') }} />

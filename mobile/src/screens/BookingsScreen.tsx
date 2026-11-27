@@ -4,11 +4,12 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { reservationApi } from '@/api/services';
 import type { ReservationStatus } from '@/api/types';
+import { ReservationQuickActions } from '@/components/QuickActions';
 import { ReservationCard, ReservationTimelineItem } from '@/components/cards';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
-import { PageTitle } from '@/components/ui/Screen';
+import { HeaderAdd, PageTitle } from '@/components/ui/Screen';
 import { DateStrip } from '@/components/ui/forms';
-import { Button, ChipRow, EmptyState, ErrorState, LoadingState, Segmented, SectionHeader } from '@/components/ui/primitives';
+import { ChipRow, EmptyState, ErrorState, LoadingState, Segmented, SectionHeader } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
 import { useApi } from '@/hooks/useApi';
 import { fromISODate, relativeDay, todayISO } from '@/lib/format';
@@ -40,7 +41,7 @@ export default function BookingsScreen() {
       <PageTitle
         title={isAdmin ? 'Reservations' : 'My bookings'}
         subtitle={isAdmin ? 'Review and manage facility bookings' : 'Your facility reservations'}
-        right={!isAdmin ? <Button title="Book" icon="add" size="sm" full={false} onPress={() => router.push('/facilities')} /> : undefined}
+        right={!isAdmin ? <HeaderAdd label="Book" accessibilityLabel="Book a facility" onPress={() => router.push('/facilities')} /> : undefined}
       />
       <View style={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.md }}>
         <Segmented value={view} onChange={setView} options={[{ value: 'calendar', label: 'Calendar' }, { value: 'list', label: isAdmin ? 'Queue' : 'All bookings' }]} />
@@ -103,7 +104,13 @@ export default function BookingsScreen() {
             />
           ) : (
             (list.data ?? []).map((r) => (
-              <ReservationCard key={r._id} reservation={r} showUser={isAdmin} onPress={() => router.push(`/reservation/${r._id}`)} />
+              <ReservationCard
+                key={r._id}
+                reservation={r}
+                showUser={isAdmin}
+                onPress={() => router.push(`/reservation/${r._id}`)}
+                actions={isAdmin && r.status === 'Pending' ? <ReservationQuickActions reservation={r} onDone={() => { list.refresh(); upcoming.refresh(); }} /> : undefined}
+              />
             ))
           )}
         </ScrollView>
@@ -115,5 +122,5 @@ export default function BookingsScreen() {
 const styles = StyleSheet.create({
   dateHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
   dateNum: { fontFamily: fonts.bold, fontSize: 40, lineHeight: 46, color: colors.text, letterSpacing: -1 },
-  dayCount: { fontFamily: fonts.semibold, fontSize: 12, color: colors.onAccent, backgroundColor: colors.accent, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' },
+  dayCount: { fontFamily: fonts.semibold, fontSize: 12, color: colors.primary, backgroundColor: colors.primarySoft, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' },
 });

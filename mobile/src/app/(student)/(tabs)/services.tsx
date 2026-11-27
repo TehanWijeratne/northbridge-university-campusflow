@@ -47,7 +47,7 @@ export default function Services() {
           <View style={{ flex: 1 }}>
             <Text style={styles.heroLabel}>Outstanding balance</Text>
             <Text style={styles.heroValue}>{data ? formatMoney(data.paymentsDue.total) : '—'}</Text>
-            <Text style={styles.heroSub}>{data?.paymentsDue.count ? `${data.paymentsDue.count} payment(s) due` : 'You’re all paid up'}</Text>
+            <Text style={styles.heroSub}>{data?.paymentsDue.count ? `${data.paymentsDue.count} payment${data.paymentsDue.count === 1 ? '' : 's'} due` : 'You’re all paid up'}</Text>
           </View>
           <Text onPress={() => router.push('/payments')} style={styles.heroLink} accessibilityRole="link">View →</Text>
         </LinearGradient>

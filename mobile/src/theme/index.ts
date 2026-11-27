@@ -1,7 +1,8 @@
 /**
  * CampusFlow design tokens - see DESIGN_SYSTEM.md.
- * Clean blue & white palette with a fresh lime highlight used sparingly
- * (active toggles, today markers, small accents).
+ * Clean blue & white palette. Blue marks everything interactive and selected.
+ * Lime is a highlight only: the one call to action on a blue surface, "today" markers,
+ * event date tiles and new-item counts. Never a selected state, never text on white.
  */
 export const colors = {
   primary: '#2563EB',
@@ -24,18 +25,23 @@ export const colors = {
 
   text: '#0F172A',
   textSecondary: '#475569',
-  textMuted: '#94A3B8',
+  /** Helper text, timestamps, placeholders: still >= 4.5:1 on white, background and soft fills. */
+  textMuted: '#5F6E84',
+  /** Decorative only (chevrons, dividers in icons) - never for text. */
+  iconMuted: '#94A3B8',
   textOnPrimary: '#FFFFFF',
 
-  success: '#16A34A',
+  // Status colours: the foreground is used as small (11-13px) text on its own soft fill,
+  // so each pair is tuned to >= 4.5:1 contrast.
+  success: '#147A3A',
   successSoft: '#E6F6EC',
-  warning: '#D97706',
+  warning: '#B45309',
   warningSoft: '#FEF3DC',
-  danger: '#DC2626',
+  danger: '#B91C1C',
   dangerSoft: '#FDE8E8',
-  info: '#0891B2',
+  info: '#0E7490',
   infoSoft: '#E0F4F9',
-  neutral: '#64748B',
+  neutral: '#475569',
   neutralSoft: '#EEF1F5',
 
   overlay: 'rgba(15, 23, 42, 0.45)',

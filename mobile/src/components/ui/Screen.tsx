@@ -5,7 +5,7 @@ import {
   KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing, type } from '@/theme';
+import { colors, fonts, spacing, type } from '@/theme';
 
 /** Page wrapper: safe area, light blue-white background, optional scroll + pull-to-refresh, keyboard handling. */
 export function Screen({
@@ -70,6 +70,22 @@ export function Header({ title, subtitle, right, back = true, onBack }: { title:
 }
 
 /** Large left-aligned title used on tab root screens. */
+/** The one "create" action for a list header: a compact blue pill with a plus and a short verb. */
+export function HeaderAdd({ label = 'New', onPress, accessibilityLabel }: { label?: string; onPress: () => void; accessibilityLabel?: string }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      hitSlop={{ top: 4, bottom: 4 }}
+      style={({ pressed }) => [styles.addBtn, pressed && { opacity: 0.85 }]}
+    >
+      <Ionicons name="add" size={18} color={colors.textOnPrimary} />
+      <Text style={styles.addBtnText}>{label}</Text>
+    </Pressable>
+  );
+}
+
 export function PageTitle({ title, subtitle, right }: { title: string; subtitle?: string; right?: ReactNode }) {
   return (
     <View style={styles.pageTitle}>
@@ -84,13 +100,15 @@ export function PageTitle({ title, subtitle, right }: { title: string; subtitle?
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
+  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 36, paddingLeft: 10, paddingRight: 14, borderRadius: 18, backgroundColor: colors.primary },
+  addBtnText: { color: colors.textOnPrimary, fontFamily: fonts.semibold, fontSize: 13 },
   content: { padding: spacing.lg, paddingBottom: spacing.xxxl * 2, gap: spacing.lg },
   footer: {
     paddingHorizontal: spacing.lg, paddingTop: spacing.md, backgroundColor: colors.surface,
     borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, gap: spacing.sm,
   },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, height: 56 },
-  headerSide: { width: 72 },
+  headerSide: { width: 84 },
   backBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginLeft: -8 },
   pageTitle: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.sm, gap: spacing.md },
 });

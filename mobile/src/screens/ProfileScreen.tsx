@@ -9,7 +9,7 @@ import { API_MODE, API_URL, BRAND } from '@/config';
 import { useAuth } from '@/context/AuthContext';
 import { useFeedback } from '@/context/FeedbackContext';
 import { useApi } from '@/hooks/useApi';
-import { compactMoney, formatDate } from '@/lib/format';
+import { formatDate, formatMoney } from '@/lib/format';
 import { colors, fonts, gradients, radius, spacing, type } from '@/theme';
 
 /** Profile & settings - shared by students and administrators. */
@@ -32,7 +32,7 @@ export default function ProfileScreen() {
     return [
       { value: String(d.counts.totalBookings), label: 'Total bookings' },
       { value: String(d.counts.openRequests), label: 'Open requests' },
-      { value: compactMoney(d.paymentsDue.total), label: 'Payments due' },
+      { value: formatMoney(d.paymentsDue.total, d.paymentsDue.currency), label: 'Payments due' },
     ];
   }, [isAdmin]);
   if (!user) return null;

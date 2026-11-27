@@ -143,7 +143,7 @@ function BookingForm({ facility, existing, initialDate }: { facility: Facility; 
       {!!formError && <Banner tone="danger" icon="alert-circle" text={formError} style={{ marginHorizontal: spacing.lg }} />}
 
       <View>
-        <Label style={styles.px}>1. Pick a day</Label>
+        <Label style={styles.px}>Day</Label>
         <DateStrip value={date} onChange={setDate} />
         <View style={[styles.px, { marginTop: spacing.sm }]}>
           <DateField value={date} onChange={setDate} minDate={todayISO()} hint="Or choose any later date" error={errors.date} />
@@ -151,7 +151,7 @@ function BookingForm({ facility, existing, initialDate }: { facility: Facility; 
       </View>
 
       <View style={styles.px}>
-        <Label>2. Start time</Label>
+        <Label>Start time</Label>
         {avail.loading ? (
           <Text style={type.small}>Checking availability…</Text>
         ) : slots.every((s) => s.disabled) ? (
@@ -186,7 +186,7 @@ function BookingForm({ facility, existing, initialDate }: { facility: Facility; 
 
       {start !== null && (
         <View style={styles.px}>
-          <Label>3. Duration</Label>
+          <Label>Duration</Label>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
             {DURATIONS.filter((d) => d <= maxDuration).map((d) => (
               <Chip key={d} label={d < 60 ? `${d} min` : d % 60 ? `${Math.floor(d / 60)}½ h` : `${d / 60} h`} selected={duration === d} onPress={() => setDuration(d)} />
@@ -197,7 +197,7 @@ function BookingForm({ facility, existing, initialDate }: { facility: Facility; 
       )}
 
       <View style={styles.px}>
-        <FormSection title="4. Details">
+        <FormSection title="Details">
           <TextField label="Purpose" required icon="create-outline" placeholder="e.g. SE2020 group project meeting" value={purpose} onChangeText={setPurpose} error={errors.purpose} maxLength={300} />
           <TextField label="Number of people" required icon="people-outline" keyboardType="number-pad" value={attendees} onChangeText={setAttendees} error={errors.attendees} hint={`Capacity: ${facility.capacity}`} />
           {facility.hourlyRate > 0 && (

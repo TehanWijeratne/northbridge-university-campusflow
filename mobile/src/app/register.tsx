@@ -75,7 +75,7 @@ export default function Register() {
 
   return (
     <AuthShell>
-      <AuthHero title="Create Account" subtitle="Sign up with your Northbridge student details" />
+      <AuthHero title="Create your account" subtitle="Use your Northbridge student details" />
 
       {!!formError && <Banner tone="danger" icon="alert-circle" text={formError} />}
 
@@ -105,9 +105,9 @@ export default function Register() {
         <TextField label="Confirm password" required placeholder="Re-enter password" value={values.confirm} onChangeText={set('confirm')} error={errors.confirm} secure autoComplete="new-password" onSubmitEditing={submit} />
       </View>
 
-      <Button title="Create Account" onPress={submit} loading={loading} />
+      <Button title="Create account" onPress={submit} loading={loading} />
       <View style={{ paddingBottom: spacing.lg }}>
-        <AuthSwitch text="Already have an account?" action="Log In" onPress={() => router.replace('/login')} />
+        <AuthSwitch text="Already have an account?" action="Sign in" onPress={() => router.replace('/login')} />
       </View>
     </AuthShell>
   );

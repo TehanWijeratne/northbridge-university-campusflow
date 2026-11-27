@@ -5,9 +5,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { toApiError } from '@/api/client';
 import { visitorApi } from '@/api/services';
 import { VisitorCard } from '@/components/cards';
-import { Header } from '@/components/ui/Screen';
+import { VisitorQuickActions, visitorHasQuickAction } from '@/components/QuickActions';
+import { Header, HeaderAdd } from '@/components/ui/Screen';
 import { TextField } from '@/components/ui/forms';
-import { Button, ChipRow, EmptyState, ErrorState, IconButton, LoadingState, Segmented } from '@/components/ui/primitives';
+import { Button, ChipRow, EmptyState, ErrorState, LoadingState, Segmented } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
 import { useFeedback } from '@/context/FeedbackContext';
 import { useApi, useDebounced } from '@/hooks/useApi';
@@ -49,7 +50,7 @@ export default function VisitorsScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <Header
         title={isAdmin ? 'Visitor desk' : 'My visitors'}
-        right={<IconButton icon="person-add" label="Register visitor" bg={colors.primary} color="#fff" onPress={() => router.push(newHref)} />}
+        right={<HeaderAdd label="New" accessibilityLabel="Register a visitor" onPress={() => router.push(newHref)} />}
       />
       <View style={{ paddingHorizontal: spacing.lg, gap: spacing.md, paddingBottom: spacing.md }}>
         <Segmented value={scope} onChange={setScope} options={[{ value: 'today', label: 'Today' }, { value: 'upcoming', label: 'Upcoming' }, { value: '', label: 'History' }]} />
@@ -75,7 +76,14 @@ export default function VisitorsScreen() {
           keyExtractor={(v) => v._id}
           contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxxl * 2 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />}
-          renderItem={({ item }) => <VisitorCard visitor={item} showHost={isAdmin} onPress={() => router.push(`/visitor/${item._id}`)} />}
+          renderItem={({ item }) => (
+            <VisitorCard
+              visitor={item}
+              showHost={isAdmin}
+              onPress={() => router.push(`/visitor/${item._id}`)}
+              actions={isAdmin && visitorHasQuickAction(item) ? <VisitorQuickActions visitor={item} onDone={refresh} /> : undefined}
+            />
+          )}
           ListEmptyComponent={
             <EmptyState
               icon="id-card-outline"

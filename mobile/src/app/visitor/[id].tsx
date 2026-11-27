@@ -82,7 +82,7 @@ export default function VisitorDetail() {
         />
       );
     } else if (v.status === 'Checked In') {
-      footer = <Button title="Check out" icon="exit-outline" variant="accent" onPress={() => act('out', () => visitorApi.checkOut(id), `${v.visitorName} checked out`)} loading={busy === 'out'} />;
+      footer = <Button title="Check out" icon="exit-outline" onPress={() => act('out', () => visitorApi.checkOut(id), `${v.visitorName} checked out`)} loading={busy === 'out'} />;
     } else {
       footer = <Button title="Delete record" icon="trash-outline" variant="danger" onPress={remove} />;
     }
