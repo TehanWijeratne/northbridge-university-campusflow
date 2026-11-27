@@ -30,6 +30,7 @@ The project is a React Native (Expo) client backed by a Node.js / Express REST A
 - [Known limitations and future work](#known-limitations-and-future-work)
 - [Documentation](#documentation)
 - [Credits](#credits)
+- [License](#license)
 
 ## Overview
 
@@ -339,3 +340,7 @@ Possible next steps: push notifications, QR-code visitor passes, a booking trans
 ## Credits
 
 Photos in the sample data are from [Unsplash](https://unsplash.com) and used under the Unsplash License. Icons are Ionicons (via `@expo/vector-icons`), and the typeface is Poppins (Google Fonts, SIL Open Font License).
+
+## License
+
+Released under the [MIT License](LICENSE).

@@ -72,7 +72,7 @@ A public repository exposes its whole history, not just the latest files.
    Only placeholders (`USER:PASSWORD`, `<username>:<password>`, `***`) should appear.
 2. **Check the files.** `git ls-files` must not list `.env`, `node_modules`, `dist`, `uploads` or logs.
 3. **Commit author email.** Every commit records the author's email, and it becomes public with the repository. To hide it in future commits, turn on *Keep my email address private* in GitHub settings and set `git config user.email` to the `@users.noreply.github.com` address GitHub shows.
-4. **Licence.** Add a `LICENSE` file at the root before publishing; without one, nobody else may legally reuse the code.
+4. **Licence.** The project is MIT-licensed (`LICENSE` at the root).
 5. **Visibility.** Repository → Settings → General → Danger Zone → *Change visibility*.
 
 Use short, descriptive commit messages ("Add X", "Fix Y") and commit related changes together.

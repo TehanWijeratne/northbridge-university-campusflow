@@ -74,7 +74,6 @@ All seven modules are implemented in the API and the mobile app, for both the st
 
 | Task | Notes |
 |---|---|
-| Choose a licence | None yet; `mobile/LICENSE` is Expo's template licence, not the project's |
 | Remove or keep test data in Atlas | See [Test data](#test-data-in-the-connected-database) below |
 | Deploy the API to Render | [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) |
 | App icon and splash artwork | `mobile/assets` still contains Expo's default images |
@@ -87,7 +86,7 @@ Sample facilities, events and news were added with `npm run populate`. Testing t
 - a student account named **CampusFlow Demo Student** (`demo.student@student.northbridge.edu`)
 - two reservations: an approved Computer Laboratory A booking and a rejected Boardroom 01 booking
 
-Their purpose fields start with "Demo:". Remove them, or keep them for demonstrations, before inviting real users.
+Their purpose fields start with "Demo:". They are kept for demonstrations; remove them before inviting real users.
 
 ## Known limitations
 
