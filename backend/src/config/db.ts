@@ -13,8 +13,9 @@ export async function connectDatabase(uri: string): Promise<void> {
   if (!/^mongodb(\+srv)?:\/\//.test(uri)) {
     throw new Error('MONGODB_URI must start with mongodb:// or mongodb+srv:// - copy it from Atlas > Connect > Drivers.');
   }
-  const afterScheme = uri.replace(/^mongodb(\+srv)?:\/\//, '');
-  if (afterScheme.includes(':') && !afterScheme.includes('@')) {
+  // "user:password.mongodb.net" (the "@cluster" part was lost) - but "127.0.0.1:27017" is a host and port, not credentials.
+  const authority = uri.replace(/^mongodb(\+srv)?:\/\//, '').split(/[/?]/)[0];
+  if (!authority.includes('@') && /:(?!\d+(,|$))/.test(authority)) {
     throw new Error(
       'MONGODB_URI has a username and password but no "@cluster-host" part. Expected shape: ' +
         'mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/campusflow?retryWrites=true&w=majority ' +
