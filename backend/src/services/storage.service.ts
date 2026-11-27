@@ -16,7 +16,8 @@ import { redact } from '../utils/redact';
  * Render/Railway disks are wiped on every redeploy). Without credentials we fall back to the
  * local ./uploads folder so the project still runs on a development machine.
  */
-export const UPLOAD_DIR = path.resolve(process.cwd(), 'uploads');
+// backend/uploads, independent of the directory the server was started from.
+export const UPLOAD_DIR = path.resolve(__dirname, '..', '..', 'uploads');
 
 if (cloudinaryEnabled) {
   cloudinary.config({

@@ -1,4 +1,13 @@
-import 'dotenv/config';
+import fs from 'node:fs';
+import path from 'node:path';
+import dotenv from 'dotenv';
+
+// Load backend/.env by its absolute location (this file is src/config/env.ts or dist/config/env.js,
+// so ../../.env is always backend/.env). This works whether the API is started from the project root,
+// from backend/, or by a script. Real environment variables (e.g. the Render dashboard) take precedence.
+export const envFilePath = path.resolve(__dirname, '..', '..', '.env');
+export const envFileFound = fs.existsSync(envFilePath);
+if (envFileFound) dotenv.config({ path: envFilePath, quiet: true });
 
 function required(name: string, fallback?: string): string {
   const value = process.env[name] ?? fallback;

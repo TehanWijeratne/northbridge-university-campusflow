@@ -7,10 +7,18 @@ import { describeMongoUri, redact } from '../utils/redact';
  */
 export async function connectDatabase(uri: string): Promise<void> {
   if (!uri) {
-    throw new Error('MONGODB_URI is not set. Add your MongoDB Atlas connection string to backend/.env (local) or to the Render environment variables (production).');
+    throw new Error('MONGODB_URI is not set (or is empty). Add your MongoDB Atlas connection string to backend/.env and SAVE the file (local), or to the Render environment variables (production).');
   }
   if (!/^mongodb(\+srv)?:\/\//.test(uri)) {
     throw new Error('MONGODB_URI must start with mongodb:// or mongodb+srv:// - copy it from Atlas > Connect > Drivers.');
+  }
+  const afterScheme = uri.replace(/^mongodb(\+srv)?:\/\//, '');
+  if (afterScheme.includes(':') && !afterScheme.includes('@')) {
+    throw new Error(
+      'MONGODB_URI has a username and password but no "@cluster-host" part. Expected shape: ' +
+        'mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/campusflow?retryWrites=true&w=majority ' +
+        '- copy the string again from Atlas > Connect > Drivers and replace only <db_password>.',
+    );
   }
 
   mongoose.set('strictQuery', true);
