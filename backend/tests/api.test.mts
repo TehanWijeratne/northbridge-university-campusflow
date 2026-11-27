@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ADMIN, PNG, STUDENT, STUDENT2, app, dayOffset, login, startDb, stopDb } from './setup.mts';
 
 let admin: string;
@@ -118,6 +118,32 @@ describe('Authentication', () => {
     const a = resolveJwtSecret('test', undefined);
     expect(a).toHaveLength(64);
     expect(resolveJwtSecret('test', undefined)).not.toBe(a);
+  });
+
+  it('keeps the dev:memory random secret out of production', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const { spawnSync } = await import('node:child_process');
+    // 1. Only the dev:memory script imports the module that generates a random secret.
+    const src = path.resolve(process.cwd(), 'src');
+    const importers: string[] = [];
+    const walk = (dir: string) => {
+      for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, f.name);
+        if (f.isDirectory()) walk(full);
+        else if (f.name.endsWith('.ts') && fs.readFileSync(full, 'utf8').includes("'./devMemorySecret'")) importers.push(f.name);
+      }
+    };
+    walk(src);
+    expect(importers).toEqual(['devMemoryServer.ts']);
+    // 2. The module itself refuses to run in production.
+    const tsx = path.resolve(process.cwd(), 'node_modules', 'tsx', 'dist', 'cli.mjs');
+    const run = spawnSync(process.execPath, [tsx, path.join(src, 'scripts', 'devMemorySecret.ts')], {
+      env: { ...process.env, NODE_ENV: 'production' },
+      encoding: 'utf8',
+    });
+    expect(run.status).not.toBe(0);
+    expect(run.stderr).toContain('must not run with NODE_ENV=production');
   });
 });
 
@@ -275,33 +301,43 @@ describe('Module 2 - Reservations', () => {
     expect((await request(app).patch(`/api/reservations/${resId}/cancel`).set(auth(student))).status).toBe(400);
   });
 
-  it('refuses to approve a pending booking that overlaps an approved one', async () => {
-    // Two overlapping requests can only coexist after a race (both checked before either was saved),
-    // so create them directly in the database to simulate that state.
+  it('refuses to approve a pending booking that overlaps an approved one, whatever order the database returns', async () => {
+    // Overlapping requests can only coexist after a race (both validated before either was saved), so the
+    // state is created directly in the database.
     const { Reservation } = await import('../src/models/Reservation');
     const { User } = await import('../src/models/User');
     const s1 = await User.findOne({ email: STUDENT.email });
     const s2 = await User.findOne({ email: STUDENT2.email });
     const base = { facility: labId, date: dayOffset(8), purpose: 'Race test', attendees: 2 };
-    // Insert order puts a PENDING overlap first, then the APPROVED one, so a check that only looks at
-    // the first overlapping record (the old behaviour) would miss the approved clash.
     const pendingOther = await Reservation.create({ ...base, reference: 'RSV-RACE01', user: s2!._id, startTime: '10:00', endTime: '11:00', startMinutes: 600, endMinutes: 660, status: 'Pending' });
     const approved = await Reservation.create({ ...base, reference: 'RSV-RACE02', user: s2!._id, startTime: '10:30', endTime: '11:30', startMinutes: 630, endMinutes: 690, status: 'Approved' });
     const candidate = await Reservation.create({ ...base, reference: 'RSV-RACE03', user: s1!._id, startTime: '10:00', endTime: '12:00', startMinutes: 600, endMinutes: 720, status: 'Pending' });
 
-    const res = await request(app).patch(`/api/reservations/${candidate._id}/status`).set(auth(admin)).send({ status: 'Approved' });
-    expect(res.status).toBe(409);
-    expect(res.body.message).toContain('RSV-RACE02');
-    expect((await Reservation.findById(candidate._id))!.status).toBe('Pending');
+    // MongoDB gives no ordering guarantee for findOne. The current index happens to return 'Approved' before
+    // 'Pending', which hid the original bug (approval looked only at the FIRST overlapping booking). Force the
+    // opposite order - pending rows first, as a collection scan or another index could return them - so the
+    // check must not depend on ordering.
+    const realFindOne = Reservation.findOne.bind(Reservation);
+    const spy = vi.spyOn(Reservation, 'findOne').mockImplementation(
+      ((filter: Record<string, unknown>, ...rest: unknown[]) =>
+        (realFindOne as (...a: unknown[]) => ReturnType<typeof Reservation.findOne>)(filter, ...rest).sort({ status: -1, _id: 1 })) as typeof Reservation.findOne,
+    );
+    try {
+      const res = await request(app).patch(`/api/reservations/${candidate._id}/status`).set(auth(admin)).send({ status: 'Approved' });
+      expect(res.status).toBe(409);
+      expect(res.body.message).toContain('RSV-RACE02');
+      expect((await Reservation.findById(candidate._id))!.status).toBe('Pending');
 
-    // A pending overlap alone does not block approval (only one of them can end up approved).
-    await approved.deleteOne();
-    const ok2 = await request(app).patch(`/api/reservations/${candidate._id}/status`).set(auth(admin)).send({ status: 'Approved' });
-    expect(ok2.status).toBe(200);
-    // ...and now the other pending one can no longer be approved.
-    const blocked = await request(app).patch(`/api/reservations/${pendingOther._id}/status`).set(auth(admin)).send({ status: 'Approved' });
-    expect(blocked.status).toBe(409);
-    await Reservation.deleteMany({ reference: { $in: ['RSV-RACE01', 'RSV-RACE03'] } });
+      // A pending overlap alone does not block approval; once one is approved, the other is blocked.
+      await approved.deleteOne();
+      const ok2 = await request(app).patch(`/api/reservations/${candidate._id}/status`).set(auth(admin)).send({ status: 'Approved' });
+      expect(ok2.status).toBe(200);
+      const blocked = await request(app).patch(`/api/reservations/${pendingOther._id}/status`).set(auth(admin)).send({ status: 'Approved' });
+      expect(blocked.status).toBe(409);
+    } finally {
+      spy.mockRestore();
+      await Reservation.deleteMany({ reference: { $in: ['RSV-RACE01', 'RSV-RACE02', 'RSV-RACE03'] } });
+    }
   });
 
   it('returns booked slots for availability', async () => {

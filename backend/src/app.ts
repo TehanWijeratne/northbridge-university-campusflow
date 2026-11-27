@@ -22,7 +22,8 @@ export function createApp() {
   // Local image fallback (development only - production uses Cloudinary). Only image files are served,
   // and the headers stop a browser from ever treating one as a page or running anything in it.
   if (!cloudinaryEnabled) {
-    const imageExts = new Set(Object.values(IMAGE_EXTENSIONS));
+    // '.jpeg' is still served for files stored before extensions were derived from the MIME type.
+    const imageExts = new Set([...Object.values(IMAGE_EXTENSIONS), '.jpeg']);
     app.use(
       '/uploads',
       (req, res, next) => (imageExts.has(path.extname(req.path).toLowerCase()) ? next() : res.status(404).end()),
