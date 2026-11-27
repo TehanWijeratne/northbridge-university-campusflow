@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
@@ -9,16 +10,29 @@ export const envFilePath = path.resolve(__dirname, '..', '..', '.env');
 export const envFileFound = fs.existsSync(envFilePath);
 if (envFileFound) dotenv.config({ path: envFilePath, quiet: true });
 
-function required(name: string, fallback?: string): string {
-  const value = process.env[name] ?? fallback;
-  if (value === undefined || value === '') {
-    throw new Error(`Missing required environment variable: ${name}`);
+const nodeEnv = process.env.NODE_ENV ?? 'development';
+const isProd = nodeEnv === 'production';
+
+export const MIN_JWT_SECRET_LENGTH = 32;
+
+/**
+ * The JWT signing secret. Outside automated tests there is no fallback: a missing or short secret
+ * stops startup, because a default value committed to the repository would let anyone forge tokens.
+ * Tests may use any value, or get a random one per process.
+ */
+export function resolveJwtSecret(environment: string, value: string | undefined): string {
+  if (environment === 'test') return value || crypto.randomBytes(32).toString('hex');
+  if (!value) {
+    throw new Error(
+      'JWT_SECRET is not set. Add a long random value to backend/.env (local) or the Render environment (production). ' +
+        `Generate one with: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`,
+    );
+  }
+  if (value.length < MIN_JWT_SECRET_LENGTH) {
+    throw new Error(`JWT_SECRET must be at least ${MIN_JWT_SECRET_LENGTH} characters long. Use a long random value.`);
   }
   return value;
 }
-
-const nodeEnv = process.env.NODE_ENV ?? 'development';
-const isProd = nodeEnv === 'production';
 
 export const env = {
   nodeEnv,
@@ -27,8 +41,7 @@ export const env = {
   port: Number(process.env.PORT ?? 5000),
   corsOrigin: process.env.CORS_ORIGIN ?? '*',
   mongoUri: process.env.MONGODB_URI ?? '',
-  // In production a real secret is mandatory; in dev/test we fall back to a throwaway value.
-  jwtSecret: isProd ? required('JWT_SECRET') : process.env.JWT_SECRET || 'dev-only-insecure-secret',
+  jwtSecret: resolveJwtSecret(nodeEnv, process.env.JWT_SECRET),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '7d',
   // Only used for local-disk upload URLs. Render sets RENDER_EXTERNAL_URL automatically.
   publicBaseUrl: (process.env.PUBLIC_BASE_URL || process.env.RENDER_EXTERNAL_URL || `http://localhost:${process.env.PORT ?? 5000}`).replace(/\/$/, ''),
@@ -48,7 +61,6 @@ export function checkProductionConfig(): string[] {
   const warnings: string[] = [];
   if (!env.isProd) return warnings;
   if (!env.mongoUri) throw new Error('MONGODB_URI is required in production (Render dashboard > your service > Environment).');
-  if (env.jwtSecret.length < 32) warnings.push('JWT_SECRET is shorter than 32 characters - use a long random value.');
   if (!cloudinaryEnabled) {
     warnings.push('Cloudinary is not configured - uploaded images are stored on the server disk and LOST on every Render redeploy. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET.');
   }

@@ -4,6 +4,7 @@
  *
  *   npm run dev:memory
  */
+import './devMemorySecret'; // must stay first: provides a per-run JWT secret before config/env loads
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { createApp } from '../app';
 import { connectDatabase } from '../config/db';

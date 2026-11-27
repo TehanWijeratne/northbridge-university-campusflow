@@ -5,6 +5,8 @@ import type { Role } from '../config/constants';
 export interface TokenPayload {
   sub: string;
   role: Role;
+  /** The user's tokenVersion when the token was issued. Tokens from before versioning count as 0. */
+  ver?: number;
 }
 
 export function signToken(payload: TokenPayload): string {

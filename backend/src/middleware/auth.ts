@@ -18,6 +18,8 @@ export async function protect(req: Request, _res: Response, next: NextFunction) 
 
   const user = await User.findById(payload.sub);
   if (!user || !user.isActive) throw ApiError.unauthorized('Account not found or deactivated');
+  // Signed out or password changed since this token was issued.
+  if ((payload.ver ?? 0) !== (user.tokenVersion ?? 0)) throw ApiError.unauthorized('Your session has ended. Please sign in again.');
 
   req.user = user;
   next();

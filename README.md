@@ -150,7 +150,7 @@ cd backend
 npm run dev:memory          # http://localhost:5000
 ```
 
-The console prints the sample admin and student email addresses. Their passwords are `ADMIN_PASSWORD` and `SEED_STUDENT_PASSWORD` from `backend/.env` if you have set them; otherwise random passwords are generated for that run and printed once in your terminal.
+It works without a `.env` file. The console prints the sample admin and student email addresses. Their passwords are `ADMIN_PASSWORD` and `SEED_STUDENT_PASSWORD` from `backend/.env` if you have set them; otherwise random passwords are generated for that run and printed once in your terminal.
 
 **With your own MongoDB (e.g. Atlas):**
 
@@ -199,7 +199,7 @@ Real values live only in git-ignored `.env` files locally, and in the Render das
 | Variable | Required | Purpose |
 |---|---|---|
 | `MONGODB_URI` | Yes | MongoDB connection string. The database name defaults to `campusflow` if the URI has none |
-| `JWT_SECRET` | In production | Long random string used to sign tokens. Development falls back to a throwaway value; production refuses to start without it |
+| `JWT_SECRET` | Yes | Random string of at least 32 characters used to sign tokens. The API refuses to start without it (only `npm run dev:memory` and the tests generate a temporary one) |
 | `JWT_EXPIRES_IN` | No | Token lifetime, default `7d` |
 | `PORT` | No | Default `5000`. Render sets it automatically |
 | `NODE_ENV` | No | `development` or `production` |
@@ -301,27 +301,27 @@ Screenshots are from the web build at phone size (390×844) and desktop size (14
 ## Security
 
 - **Passwords** are hashed with bcrypt (12 rounds) and never returned by the API.
-- **Tokens:** JWTs are signed with HS256 and expire after 7 days by default. On phones they are stored in the device keychain or keystore (expo-secure-store).
+- **Tokens:** JWTs are signed with HS256 and expire after 7 days by default. Each token carries the account's token version; signing out or changing the password raises it, which immediately invalidates every earlier token for that account. On phones tokens are stored in the device keychain or keystore (expo-secure-store).
 - **Access control:** admin-only routes are enforced on the server, and students can only read or change their own records. Admin accounts can't be created through the API.
 - **Validation:** every request body is checked with Zod, and search input is escaped before being used in regular expressions.
-- **Uploads:** 5 MB maximum, image types only, at most 4 files per request.
+- **Uploads:** 5 MB maximum, image types only, at most 4 files per request. Locally stored files get their extension from the validated image type, and `/uploads` serves image files only, with `nosniff` and a sandboxing content-security policy.
 - **Rate limiting:** sign-in and registration are rate-limited. Helmet sets security headers, and CORS is configurable.
 - **Errors:** responses never include stack traces or internal details in production. Logs strip connection strings and known secret values.
 - **Secrets:** they stay in git-ignored `.env` files or the hosting dashboard, and the committed `.env.example` files contain placeholders only.
 
-See [Known limitations](#known-limitations-and-future-work) for what isn't covered yet, such as token revocation.
+See [Known limitations](#known-limitations-and-future-work) for what isn't covered yet.
 
 ## Known limitations and future work
 
 - **Booking race condition:** the overlap check and the insert are separate operations, so two identical requests at the same instant could both be accepted. Admin approval re-checks for conflicts. A transaction or slot lock would close the gap.
-- **Logout is client-side:** a token stays valid until it expires, because there's no revocation list.
+- **Signing out ends every session of the account:** the token version is per account, so signing out on one device also signs out the others.
 - **Time zones:** dates and times are campus-local, and "today" follows the server clock. When hosting, set `TZ` to the campus time zone.
 - **No scheduled jobs:** "Overdue" payments and "Completed" bookings are updated when lists are read, not on a schedule.
 - **No password reset by email:** the app directs students to the IT service desk.
 - **No push or email notifications.**
 - **App icon and splash artwork** are still Expo's defaults.
 
-Possible next steps: push notifications, QR-code visitor passes, a booking transaction lock, server-side token revocation, pagination for large lists, offline caching and dark mode.
+Possible next steps: push notifications, QR-code visitor passes, a booking transaction lock, per-device sessions, pagination for large lists, offline caching and dark mode.
 
 ## Documentation
 

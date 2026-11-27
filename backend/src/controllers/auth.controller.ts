@@ -7,7 +7,7 @@ import { ok } from '../utils/http';
 import { signToken } from '../utils/jwt';
 
 function authResponse(user: UserDoc) {
-  return { token: signToken({ sub: String(user._id), role: user.role }), user: user.toJSON() };
+  return { token: signToken({ sub: String(user._id), role: user.role, ver: user.tokenVersion ?? 0 }), user: user.toJSON() };
 }
 
 /** POST /api/auth/register - public sign-up. Always creates a STUDENT (admins cannot self-register). */
@@ -69,9 +69,10 @@ export async function changePassword(req: Request, res: Response) {
 }
 
 /**
- * POST /api/auth/logout - JWTs are stateless, so the app discards its token.
- * The endpoint exists so the client has a single, explicit logout call.
+ * POST /api/auth/logout - raises the account's token version, so this token (and any other
+ * session of the same account) stops working immediately instead of at expiry.
  */
-export async function logout(_req: Request, res: Response) {
+export async function logout(req: Request, res: Response) {
+  await User.updateOne({ _id: currentUser(req)._id }, { $inc: { tokenVersion: 1 } });
   ok(res, null, 200, 'Signed out');
 }

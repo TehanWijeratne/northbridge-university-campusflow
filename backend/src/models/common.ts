@@ -18,6 +18,7 @@ export const toJSONOptions = {
   transform(_doc: unknown, ret: Record<string, unknown>) {
     delete ret.id;
     delete ret.password;
+    delete ret.tokenVersion;
     return ret;
   },
 };

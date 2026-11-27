@@ -24,7 +24,7 @@ All seven modules are implemented in the API and the mobile app, for both the st
 - Consistent JSON errors with per-field messages from Zod. No internal details or stack traces in production.
 - Cloudinary image storage (memory upload, no temp files), with a local-disk fallback for development.
 - Helmet, configurable CORS, rate-limited sign-in and registration, escaped search input, request size limits.
-- Startup checks: production refuses to start without `MONGODB_URI` or `JWT_SECRET`. Connection strings and secrets are redacted from logs.
+- Startup checks: the API refuses to start without a `JWT_SECRET` of at least 32 characters (outside tests), and production also requires `MONGODB_URI`. Connection strings and secrets are redacted from logs.
 - Scripts:
   - `create-admin`: create the administrator or reset its password
   - `populate`: adds sample content, idempotent, never deletes
@@ -93,7 +93,7 @@ Their purpose fields start with "Demo:". They are kept for demonstrations; remov
 - **Booking race condition:** the overlap check and the insert are separate operations, so two identical requests at the same instant could both be accepted. Admin approval re-checks for conflicts. A transaction or slot lock would close the gap.
 - **Time zones:** dates and times are campus-local strings, and "today" follows the server clock. Set `TZ` on the host.
 - **Lazy status updates:** "Overdue" payments and "Completed" reservations are updated when lists are read, not on a schedule.
-- **Client-side logout:** tokens stay valid until they expire (7 days by default).
+- **Account-wide sign-out:** signing out or changing the password invalidates every token of the account, so it also signs out the user's other devices.
 - **No notifications:** there are no push or email notifications.
 - **No self-service password reset.**
 - **Free Render plan:** it sleeps when idle, so the first request after a pause can take 30–60 seconds.

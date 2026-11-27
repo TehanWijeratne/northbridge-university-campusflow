@@ -70,7 +70,10 @@ export async function uploadImageFromUrl(sourceUrl: string, folder: string, publ
 
 /** Local fallback (development only - Render's disk is wiped on every deploy). */
 async function saveLocally(file: Express.Multer.File, folder: string): Promise<FileRef> {
-  const ext = path.extname(file.originalname || '').toLowerCase() || mimeToExt(file.mimetype);
+  // The extension comes from the validated MIME type, never the uploader's filename, so a file
+  // named "page.html" can't end up being served as HTML.
+  const ext = IMAGE_EXTENSIONS[file.mimetype];
+  if (!ext) throw ApiError.badRequest('Only JPEG, PNG, WEBP or HEIC images are allowed');
   const name = `${folder}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}${ext}`;
   await fs.mkdir(UPLOAD_DIR, { recursive: true });
   await fs.writeFile(path.join(UPLOAD_DIR, name), file.buffer);
@@ -90,6 +93,11 @@ export async function deleteImage(ref?: FileRef | null): Promise<void> {
   }
 }
 
-function mimeToExt(mime: string) {
-  return ({ 'image/png': '.png', 'image/webp': '.webp', 'image/heic': '.heic' } as Record<string, string>)[mime] ?? '.jpg';
-}
+/** Allowed upload MIME types and the only extensions local storage will write. */
+export const IMAGE_EXTENSIONS: Readonly<Record<string, string>> = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'image/heic': '.heic',
+  'image/heif': '.heif',
+};

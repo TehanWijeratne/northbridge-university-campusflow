@@ -13,6 +13,7 @@ export interface IUser {
   faculty?: string;
   avatar?: FileRef;
   isActive: boolean;
+  tokenVersion: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -36,14 +37,18 @@ const userSchema = new Schema<IUser, UserModel, IUserMethods>(
     faculty: { type: String, trim: true },
     avatar: fileSchema,
     isActive: { type: Boolean, default: true },
+    // Embedded in every JWT; raising it invalidates all tokens issued before (logout, password change).
+    tokenVersion: { type: Number, default: 0 },
   },
   { timestamps: true, toJSON: toJSONOptions },
 );
 
 // Hash the password whenever it is set or changed. 12 salt rounds balances speed and security.
+// A changed password also signs the account out everywhere else.
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, 12);
+  if (!this.isNew) this.tokenVersion = (this.tokenVersion ?? 0) + 1;
 });
 
 userSchema.method('comparePassword', function (this: UserDoc, candidate: string) {

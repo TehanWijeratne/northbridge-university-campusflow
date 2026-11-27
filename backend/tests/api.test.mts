@@ -75,6 +75,49 @@ describe('Authentication', () => {
     const good = await request(app).patch('/api/auth/password').set(auth(t)).send({ currentPassword: STUDENT2.password, newPassword: 'NewPass123' });
     expect(good.status).toBe(200);
     expect((await request(app).post('/api/auth/login').send({ email: STUDENT2.email, password: 'NewPass123' })).status).toBe(200);
+    // Every token issued before the change is now invalid; the token returned by the change works.
+    expect((await request(app).get('/api/auth/me').set(auth(t))).status).toBe(401);
+    expect((await request(app).get('/api/auth/me').set(auth(student2))).status).toBe(401);
+    expect((await request(app).get('/api/auth/me').set(auth(good.body.data.token))).status).toBe(200);
+    student2 = good.body.data.token;
+  });
+
+  it('logout invalidates the token (and other sessions of the account)', async () => {
+    const res = await request(app).post('/api/auth/register').send({
+      name: 'Logout Tester', email: 'logout.tester@student.northbridge.edu', password: 'Campus2026', studentId: 'NBU250780',
+    });
+    const phone = res.body.data.token as string;
+    const laptop = await login({ email: 'logout.tester@student.northbridge.edu', password: 'Campus2026' });
+    expect((await request(app).get('/api/auth/me').set(auth(phone))).status).toBe(200);
+    expect((await request(app).post('/api/auth/logout').set(auth(phone))).status).toBe(200);
+    const after = await request(app).get('/api/auth/me').set(auth(phone));
+    expect(after.status).toBe(401);
+    expect(after.body.message).toMatch(/session has ended/i);
+    expect((await request(app).get('/api/auth/me').set(auth(laptop))).status).toBe(401);
+    // Signing in again works and the new token is accepted
+    const fresh = await login({ email: 'logout.tester@student.northbridge.edu', password: 'Campus2026' });
+    expect((await request(app).get('/api/auth/me').set(auth(fresh))).status).toBe(200);
+  });
+
+  it('accepts tokens issued before token versioning (no "ver" claim) until the account signs out', async () => {
+    const { signToken } = await import('../src/utils/jwt');
+    const { User } = await import('../src/models/User');
+    const u = await User.findOne({ email: 'nia.t@student.northbridge.edu' });
+    const legacy = signToken({ sub: String(u!._id), role: 'student' });
+    expect((await request(app).get('/api/auth/me').set(auth(legacy))).status).toBe(200);
+    expect((await request(app).get('/api/auth/me').set(auth(legacy))).body.data.tokenVersion).toBeUndefined();
+  });
+
+  it('refuses to start without a strong JWT secret outside tests', async () => {
+    const { resolveJwtSecret } = await import('../src/config/env');
+    expect(() => resolveJwtSecret('development', undefined)).toThrow(/JWT_SECRET is not set/);
+    expect(() => resolveJwtSecret('production', '')).toThrow(/JWT_SECRET is not set/);
+    expect(() => resolveJwtSecret('production', 'too-short')).toThrow(/at least 32/);
+    expect(resolveJwtSecret('production', 'x'.repeat(48))).toBe('x'.repeat(48));
+    // Tests get a random secret when none is given - never a fixed, publicly known one
+    const a = resolveJwtSecret('test', undefined);
+    expect(a).toHaveLength(64);
+    expect(resolveJwtSecret('test', undefined)).not.toBe(a);
   });
 });
 
@@ -103,6 +146,34 @@ describe('Module 1 - Facilities', () => {
     expect(res.body.data.amenities).toEqual(['Green screen', 'Mac Studio']);
     expect(res.body.data.image.url).toMatch(/\/uploads\/facilities-/);
     id = res.body.data._id;
+  });
+
+  it('stores local uploads with an extension from the image type, never the uploader filename', async () => {
+    const res = await request(app).patch('/api/auth/me').set(auth(student))
+      .attach('avatar', PNG, { filename: 'page.html', contentType: 'image/png' });
+    expect(res.status).toBe(200);
+    const url: string = res.body.data.avatar.url;
+    expect(url).toMatch(/\/uploads\/avatars-[\w-]+\.png$/);
+    const file = await request(app).get(new URL(url).pathname);
+    expect(file.status).toBe(200);
+    expect(file.headers['content-type']).toBe('image/png');
+    expect(file.headers['x-content-type-options']).toBe('nosniff');
+    expect(file.headers['content-security-policy']).toContain('sandbox');
+  });
+
+  it('never serves non-image files from /uploads', async () => {
+    const fs = await import('node:fs/promises');
+    const path = await import('node:path');
+    const { UPLOAD_DIR } = await import('../src/services/storage.service');
+    await fs.mkdir(UPLOAD_DIR, { recursive: true });
+    const planted = path.join(UPLOAD_DIR, 'planted-test.html');
+    await fs.writeFile(planted, '<script>alert(1)</script>');
+    try {
+      expect((await request(app).get('/uploads/planted-test.html')).status).toBe(404);
+      expect((await request(app).get('/uploads/')).status).toBe(404);
+    } finally {
+      await fs.unlink(planted);
+    }
   });
 
   it('rejects non-image uploads and invalid hours', async () => {
@@ -202,6 +273,35 @@ describe('Module 2 - Reservations', () => {
     await request(app).patch(`/api/reservations/${resId}/status`).set(auth(admin)).send({ status: 'Rejected' });
     expect((await request(app).patch(`/api/reservations/${resId}/status`).set(auth(admin)).send({ status: 'Approved' })).status).toBe(400);
     expect((await request(app).patch(`/api/reservations/${resId}/cancel`).set(auth(student))).status).toBe(400);
+  });
+
+  it('refuses to approve a pending booking that overlaps an approved one', async () => {
+    // Two overlapping requests can only coexist after a race (both checked before either was saved),
+    // so create them directly in the database to simulate that state.
+    const { Reservation } = await import('../src/models/Reservation');
+    const { User } = await import('../src/models/User');
+    const s1 = await User.findOne({ email: STUDENT.email });
+    const s2 = await User.findOne({ email: STUDENT2.email });
+    const base = { facility: labId, date: dayOffset(8), purpose: 'Race test', attendees: 2 };
+    // Insert order puts a PENDING overlap first, then the APPROVED one, so a check that only looks at
+    // the first overlapping record (the old behaviour) would miss the approved clash.
+    const pendingOther = await Reservation.create({ ...base, reference: 'RSV-RACE01', user: s2!._id, startTime: '10:00', endTime: '11:00', startMinutes: 600, endMinutes: 660, status: 'Pending' });
+    const approved = await Reservation.create({ ...base, reference: 'RSV-RACE02', user: s2!._id, startTime: '10:30', endTime: '11:30', startMinutes: 630, endMinutes: 690, status: 'Approved' });
+    const candidate = await Reservation.create({ ...base, reference: 'RSV-RACE03', user: s1!._id, startTime: '10:00', endTime: '12:00', startMinutes: 600, endMinutes: 720, status: 'Pending' });
+
+    const res = await request(app).patch(`/api/reservations/${candidate._id}/status`).set(auth(admin)).send({ status: 'Approved' });
+    expect(res.status).toBe(409);
+    expect(res.body.message).toContain('RSV-RACE02');
+    expect((await Reservation.findById(candidate._id))!.status).toBe('Pending');
+
+    // A pending overlap alone does not block approval (only one of them can end up approved).
+    await approved.deleteOne();
+    const ok2 = await request(app).patch(`/api/reservations/${candidate._id}/status`).set(auth(admin)).send({ status: 'Approved' });
+    expect(ok2.status).toBe(200);
+    // ...and now the other pending one can no longer be approved.
+    const blocked = await request(app).patch(`/api/reservations/${pendingOther._id}/status`).set(auth(admin)).send({ status: 'Approved' });
+    expect(blocked.status).toBe(409);
+    await Reservation.deleteMany({ reference: { $in: ['RSV-RACE01', 'RSV-RACE03'] } });
   });
 
   it('returns booked slots for availability', async () => {

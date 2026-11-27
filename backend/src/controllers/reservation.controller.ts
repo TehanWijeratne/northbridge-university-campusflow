@@ -104,9 +104,10 @@ export async function reviewReservation(req: Request, res: Response) {
   }
 
   if (status === 'Approved') {
-    // Defensive re-check: another booking may have been approved since this one was requested.
-    const clash = await findConflict(r.facility, r.date, r.startMinutes, r.endMinutes, String(r._id));
-    if (clash && clash.status === 'Approved') {
+    // Re-check against APPROVED bookings only: two overlapping requests can both be pending (e.g. sent at
+    // the same instant), and only one of them may ever be approved.
+    const clash = await findConflict(r.facility, r.date, r.startMinutes, r.endMinutes, String(r._id), ['Approved']);
+    if (clash) {
       throw ApiError.conflict(`Conflicts with approved booking ${clash.reference} (${clash.startTime}-${clash.endTime})`);
     }
   }

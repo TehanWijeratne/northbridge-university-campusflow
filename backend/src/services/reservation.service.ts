@@ -22,11 +22,14 @@ const ACTIVE: ReservationStatus[] = ['Pending', 'Approved'];
  *   new:            |-----|   -> overlap (new.start < existing.end && new.end > existing.start)
  *   new:              |---|   -> no overlap when new.start === existing.end (back-to-back is fine)
  */
-export async function findConflict(facilityId: string | Types.ObjectId, date: string, start: number, end: number, excludeId?: string) {
+export async function findConflict(
+  facilityId: string | Types.ObjectId, date: string, start: number, end: number, excludeId?: string,
+  statuses: ReservationStatus[] = ACTIVE,
+) {
   return Reservation.findOne({
     facility: facilityId,
     date,
-    status: { $in: ACTIVE },
+    status: { $in: statuses },
     startMinutes: { $lt: end },
     endMinutes: { $gt: start },
     ...(excludeId ? { _id: { $ne: excludeId } } : {}),

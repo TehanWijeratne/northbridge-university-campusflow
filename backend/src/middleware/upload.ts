@@ -1,8 +1,9 @@
 import multer from 'multer';
+import { IMAGE_EXTENSIONS } from '../services/storage.service';
 import { ApiError } from '../utils/ApiError';
 
 export const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
-const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
+const ALLOWED_MIME = Object.keys(IMAGE_EXTENSIONS);
 
 /**
  * Multer keeps the file in memory (Buffer); the storage service then streams it to
