@@ -211,4 +211,6 @@ Indexes: `{ type, isPublished, eventDate }`, `{ createdAt: -1 }`.
 
 ## Sample data
 
+`npm run populate` adds 10 facilities, 8 upcoming events and 8 news articles without touching existing records.
+
 `npm run seed -- --yes` (or `npm run dev:memory`) loads: 1 admin, 5 students, 12 facilities, 17 staff across 10 departments, 11 reservations (every status), 10 payments, 6 complaints (with history), 6 visitors and 8 news posts and events (4 news, 3 upcoming events, 1 past event). Dates are relative to the current day, so the demo always shows upcoming items.

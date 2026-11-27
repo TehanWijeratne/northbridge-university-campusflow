@@ -4,12 +4,12 @@ CampusFlow reads all of its configuration from **environment variables**. Secret
 
 | Where it runs | Where the values live | Committed to Git? |
 |---|---|---|
-| API on your computer | `backend/.env` | ❌ never (git-ignored) |
-| API on Render | Render dashboard → your service → **Environment** | ❌ (stored by Render) |
-| Mobile app (Expo) | `mobile/.env` | ❌ never (git-ignored) |
-| Templates showing the keys | `backend/.env.example`, `mobile/.env.example` | ✅ yes: placeholders only |
+| API on your computer | `backend/.env` | No (git-ignored) |
+| API on Render | Render dashboard → your service → **Environment** | No (stored by Render) |
+| Mobile app (Expo) | `mobile/.env` | No (git-ignored) |
+| Templates showing the keys | `backend/.env.example`, `mobile/.env.example` | Yes, placeholders only |
 
-> 🔐 **Golden rules**
+> **Golden rules**
 > - Type real values **only** into `backend/.env`, `mobile/.env` or the Render dashboard.
 > - Do not paste passwords, connection strings or API secrets into chats, issues, screenshots or docs.
 > - If a secret is ever exposed (committed, pasted or screenshotted), **rotate it**: create a new one in Atlas or Cloudinary and delete the old one. Don't keep using it.
@@ -37,18 +37,19 @@ Open `backend/.env` in VS Code. Check that its tab shows the name **`.env`**, no
 
 | Variable | Required | Where to get it | Example of the *shape* (not a real value) |
 |---|---|---|---|
-| `MONGODB_URI` | ✅ | Atlas → your cluster → **Connect** → **Drivers** | `mongodb+srv://<username>:<password>@<cluster-host>/campusflow?retryWrites=true&w=majority` |
-| `JWT_SECRET` | ✅ | Generate it (command below) | 96 random hex characters |
+| `MONGODB_URI` | Yes | Atlas → your cluster → **Connect** → **Drivers** | `mongodb+srv://<username>:<password>@<cluster-host>/campusflow?retryWrites=true&w=majority` |
+| `JWT_SECRET` | Yes | Generate it (command below) | 96 random hex characters |
 | `JWT_EXPIRES_IN` | | | `7d` |
-| `CLOUDINARY_CLOUD_NAME` | ✅ for uploads | Cloudinary Console → **Settings → API Keys** (also on the Dashboard) | `<cloud-name>` |
-| `CLOUDINARY_API_KEY` | ✅ for uploads | Same page | `<api-key>` |
-| `CLOUDINARY_API_SECRET` | ✅ for uploads | Same page (click the eye icon to reveal it) | `<api-secret>` |
+| `CLOUDINARY_CLOUD_NAME` | For uploads | Cloudinary Console → **Settings → API Keys** (also on the Dashboard) | `<cloud-name>` |
+| `CLOUDINARY_API_KEY` | For uploads | Same page | `<api-key>` |
+| `CLOUDINARY_API_SECRET` | For uploads | Same page (click the eye icon to reveal it) | `<api-secret>` |
 | `PORT` | | | `5000` (leave it out on Render) |
 | `NODE_ENV` | | | `development` locally |
 | `CORS_ORIGIN` | | | `*` |
 | `PUBLIC_BASE_URL` | | Only for local-disk images | leave empty |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | for scripts | You choose | used by `npm run create-admin` / `npm run seed` |
-| `SEED_STUDENT_PASSWORD` | for `seed` | You choose (8+ characters) | password of every demo student created by `npm run seed` |
+| `SEED_STUDENT_PASSWORD` | for `seed` | You choose (8+ characters) | password of every sample student created by `npm run seed` (and by `dev:memory`) |
+| `DNS_SERVERS` | no | Only if needed | comma-separated DNS servers (e.g. `1.1.1.1,8.8.8.8`) for the `mongodb+srv` lookup when the local DNS refuses it |
 
 **Generate a JWT secret** (prints a fresh random value; paste it straight into `.env`):
 
@@ -103,7 +104,8 @@ If something is wrong, the server stops with a hint, for example *"the database 
 cd backend
 npm run create-admin        # only an admin (uses ADMIN_EMAIL / ADMIN_PASSWORD)
 # or
-npm run seed -- --yes       # ⚠️ wipes CampusFlow collections, loads Northbridge sample data
+npm run populate            # adds sample facilities, events and news; deletes nothing
+npm run seed -- --yes       # DELETES all CampusFlow data, then loads the full sample set
                             #    (needs ADMIN_PASSWORD and SEED_STUDENT_PASSWORD)
 ```
 
@@ -121,7 +123,7 @@ Copy-Item mobile\.env.example mobile\.env
 | `EXPO_PUBLIC_USE_PRODUCTION_API` | `true` → Expo Go uses the Render API above. `false` (default) → Expo Go uses your computer. |
 | `EXPO_PUBLIC_DEV_API_URL` | Optional local API address, e.g. `http://192.168.1.20:5000`. Leave empty to auto-detect the computer running Expo. |
 
-> ⚠️ Every `EXPO_PUBLIC_*` value is **built into the app** and anyone with the app can read it. Put only public URLs here, never keys or passwords.
+> **Note:** Every `EXPO_PUBLIC_*` value is **built into the app** and anyone with the app can read it. Put only public URLs here, never keys or passwords.
 
 After editing `mobile/.env`, restart Expo with a cleared cache:
 

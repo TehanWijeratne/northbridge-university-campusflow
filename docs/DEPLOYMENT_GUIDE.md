@@ -10,7 +10,7 @@ Expo Go / app build  ──HTTPS──▶  Render (CampusFlow API, Node + Expres
 
 Code lives on GitHub (see [GITHUB_SETUP.md](GITHUB_SETUP.md)), and Render deploys from it automatically. Secrets are entered **only** in `backend/.env` (local) and the Render dashboard (production). [ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md) explains every variable.
 
-> ⚠️ Render's disk is wiped on every deploy and restart. Without Cloudinary, uploaded photos disappear, and the server logs a warning at startup.
+> **Note:** Render's disk is wiped on every deploy and restart. Without Cloudinary, uploaded photos disappear, and the server logs a warning at startup.
 
 ---
 
@@ -113,12 +113,13 @@ Run these from **your computer**, with `backend/.env` pointing at the same Atlas
 
 ```bash
 cd backend
-npm run create-admin        # just the administrator (ADMIN_EMAIL / ADMIN_PASSWORD)
-# or, for a full demo:
-npm run seed -- --yes       # ⚠️ wipes CampusFlow collections; needs ADMIN_PASSWORD and SEED_STUDENT_PASSWORD
+npm run create-admin        # the administrator (ADMIN_EMAIL / ADMIN_PASSWORD); re-running resets its password
+npm run populate            # optional: 10 facilities, 8 events, 8 news articles; adds only what is missing
+# Only on an empty or disposable database:
+npm run seed -- --yes       # DELETES all CampusFlow data, then loads the full sample set
 ```
 
-The production database never contains the public development passwords. The admin and demo-student passwords are the ones you set in `.env`.
+No script uses a fixed password: the admin and sample-student passwords are the ones you set in `.env`.
 
 ## Step 5: Point the mobile app at Render
 
@@ -133,21 +134,31 @@ The production database never contains the public development passwords. The adm
 
 Set `EXPO_PUBLIC_USE_PRODUCTION_API=false` to go back to your local API. The app never uses `localhost` for production; if the URL is missing, the sign-in screen tells you.
 
-**Optional installable Android build (EAS):**
+## Step 6: Android release build
 
-```bash
-npm install -g eas-cli
-eas login
-eas build:configure
-eas env:create --name EXPO_PUBLIC_API_URL --value https://<service-name>.onrender.com --environment preview
-eas build -p android --profile preview
-```
+Expo Go is a development tool. A shareable Android app needs a build of its own, and **none has been made yet**. What that involves:
 
-## Step 6: Post-deployment checklist
+1. **Hosted API first.** A release build must use `EXPO_PUBLIC_API_URL` (the Render URL). It never falls back to `localhost`, so without the variable the sign-in screen shows a configuration warning.
+2. **App identity.** `mobile/app.json` already sets the name, `edu.northbridge.campusflow` as the Android package and the version. Replace the default Expo icon, adaptive-icon and splash images in `mobile/assets/` with real artwork.
+3. **EAS configuration.** There is no `eas.json` yet. Create one, set the API URL for the build environment, and build:
+
+   ```bash
+   cd mobile
+   npx eas-cli@latest login
+   npx eas-cli@latest build:configure          # creates eas.json
+   npx eas-cli@latest env:create --name EXPO_PUBLIC_API_URL --value https://<service-name>.onrender.com --environment preview
+   npx eas-cli@latest build -p android --profile preview      # installable APK for testing
+   ```
+
+4. **Signing.** EAS generates and stores an Android keystore on first build. For Google Play, build an app bundle with `--profile production` and keep the keystore safe; it can't be replaced later for the same app.
+5. **Store listing.** Publishing on Google Play also needs a developer account, a privacy policy (the app stores names, emails, phone numbers and photos), store screenshots, and a content rating.
+6. **Test on hardware.** Install the APK on a real device and repeat the post-deployment checklist below.
+
+## Step 7: Post-deployment checklist
 
 - [ ] `/api/health` → `database: connected`, `storage: cloudinary`
 - [ ] Register a new student in the app → lands on Home
-- [ ] Admin login → Dashboard shows counts
+- [ ] Admin login → Home shows "Needs your approval" and campus totals
 - [ ] Create a facility **with a photo** → its image URL starts with `https://res.cloudinary.com/`
 - [ ] Admin publishes a News post with a photo → visible on the student Home
 - [ ] Book that facility as a student → approve as admin

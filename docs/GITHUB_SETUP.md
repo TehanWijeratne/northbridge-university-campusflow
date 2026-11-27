@@ -61,16 +61,18 @@ Deleting the file in a new commit is **not enough**: the value stays in the Git 
 2. Remove the file (`git rm --cached <file>`), make sure it's in `.gitignore`, and commit.
 3. Only if needed, rewrite history with a tool like `git filter-repo`. This is destructive, so coordinate before doing it.
 
-## Commit history
+## Before making the repository public
 
-Initial history pushed to GitHub:
+A public repository exposes its whole history, not just the latest files.
 
-1. Backend: Express + MongoDB API (auth, six modules, uploads, tests)
-2. Mobile app (Expo Router) for students and admins
-3. Documentation
-4. Backend hardening for MongoDB Atlas, Cloudinary and Render deployment
-5. News & Events module in the API (with tests)
-6. Mobile: blue and white redesign, onboarding, desktop layout, News & Events, API URL configuration
-7. Documentation: environment setup, deployment guide, GitHub setup, status and testing updates
+1. **Scan the history.** Run the search from "Security checks" against every commit:
+   ```bash
+   git log -p --all | grep -nEi "mongodb(\+srv)?://[^<]*:[^<]*@|api_secret|BEGIN .*PRIVATE KEY|ghp_"
+   ```
+   Only placeholders (`USER:PASSWORD`, `<username>:<password>`, `***`) should appear.
+2. **Check the files.** `git ls-files` must not list `.env`, `node_modules`, `dist`, `uploads` or logs.
+3. **Commit author email.** Every commit records the author's email, and it becomes public with the repository. To hide it in future commits, turn on *Keep my email address private* in GitHub settings and set `git config user.email` to the `@users.noreply.github.com` address GitHub shows.
+4. **Licence.** Add a `LICENSE` file at the root before publishing; without one, nobody else may legally reuse the code.
+5. **Visibility.** Repository → Settings → General → Danger Zone → *Change visibility*.
 
 Use short, descriptive commit messages ("Add X", "Fix Y") and commit related changes together.

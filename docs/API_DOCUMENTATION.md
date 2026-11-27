@@ -4,8 +4,8 @@ Base URL: `http://localhost:5000/api` (development) or `https://<your-service>.o
 
 ## Conventions
 
-- **Auth:** send `Authorization: Bearer <token>` (from login/register). 🔒 = any signed-in user, 👤 = students only, 🛡️ = administrators only.
-- **Bodies:** JSON, except endpoints marked 📎, which accept `multipart/form-data` (text fields plus image files).
+- **Auth:** send `Authorization: Bearer <token>` (from login/register). The **Access** column says who may call each endpoint: *Public*, *Signed in* (any role), *Student* or *Admin*. Endpoints marked *(multipart)* accept `multipart/form-data` with an image file.
+- **Bodies:** JSON, except endpoints marked *(multipart)*, which accept `multipart/form-data` (text fields plus image files).
 - **Success:** `{ "success": true, "message"?: string, "data": … }`
 - **Error:** `{ "success": false, "message": string, "errors"?: { field: message } }`
 - **Ownership:** students only ever see their own reservations, payments, requests and visitors. Asking for someone else's record by id returns **404**.
@@ -31,68 +31,68 @@ Images: JPEG, PNG, WEBP or HEIC, ≤ 5 MB each.
 | **Auth** | | | |
 | POST | `/auth/register` | public | Create a **student** account → `{ token, user }` |
 | POST | `/auth/login` | public | Student or admin login → `{ token, user }` |
-| POST | `/auth/logout` | 🔒 | Explicit sign-out (the client discards the token) |
-| GET | `/auth/me` | 🔒 | Current user |
-| PATCH | `/auth/me` 📎 | 🔒 | Update `name`, `phone`, `faculty`, file `avatar` |
-| PATCH | `/auth/password` | 🔒 | `{ currentPassword, newPassword }` → new token |
+| POST | `/auth/logout` | Signed in | Explicit sign-out (the client discards the token) |
+| GET | `/auth/me` | Signed in | Current user |
+| PATCH | `/auth/me` *(multipart)* | Signed in | Update `name`, `phone`, `faculty`, file `avatar` |
+| PATCH | `/auth/password` | Signed in | `{ currentPassword, newPassword }` → new token |
 | **Facilities** | | | |
-| GET | `/facilities?search=&category=&available=true&building=` | 🔒 | List / search / filter |
-| GET | `/facilities/:id` | 🔒 | Details |
-| GET | `/facilities/:id/availability?date=YYYY-MM-DD` | 🔒 | Opening hours + booked slots that day |
-| POST | `/facilities` 📎 | 🛡️ | Create (file `image`) |
-| PUT | `/facilities/:id` 📎 | 🛡️ | Update (partial; new `image` replaces the old one) |
-| DELETE | `/facilities/:id` | 🛡️ | Delete (409 if it has upcoming bookings) |
+| GET | `/facilities?search=&category=&available=true&building=` | Signed in | List / search / filter |
+| GET | `/facilities/:id` | Signed in | Details |
+| GET | `/facilities/:id/availability?date=YYYY-MM-DD` | Signed in | Opening hours + booked slots that day |
+| POST | `/facilities` *(multipart)* | Admin | Create (file `image`) |
+| PUT | `/facilities/:id` *(multipart)* | Admin | Update (partial; new `image` replaces the old one) |
+| DELETE | `/facilities/:id` | Admin | Delete (409 if it has upcoming bookings) |
 | **Reservations** | | | |
-| GET | `/reservations?status=&facility=&date=&scope=upcoming\|past` | 🔒 | Own (student) / all (admin) |
-| GET | `/reservations/:id` | 🔒 | Details |
-| POST | `/reservations` | 👤 | Request a booking (status Pending) |
-| PUT | `/reservations/:id` | 🔒 owner | Edit date, time, purpose or attendees while Pending |
-| PATCH | `/reservations/:id/status` | 🛡️ | `{ status: Approved\|Rejected\|Completed, adminNote? }` |
-| PATCH | `/reservations/:id/cancel` | 🔒 owner/admin | Cancel a Pending or Approved upcoming booking |
-| DELETE | `/reservations/:id` | 🛡️ | Delete the record |
+| GET | `/reservations?status=&facility=&date=&scope=upcoming\|past` | Signed in | Own (student) / all (admin) |
+| GET | `/reservations/:id` | Signed in | Details |
+| POST | `/reservations` | Student | Request a booking (status Pending) |
+| PUT | `/reservations/:id` | Signed in owner | Edit date, time, purpose or attendees while Pending |
+| PATCH | `/reservations/:id/status` | Admin | `{ status: Approved\|Rejected\|Completed, adminNote? }` |
+| PATCH | `/reservations/:id/cancel` | Signed in owner/admin | Cancel a Pending or Approved upcoming booking |
+| DELETE | `/reservations/:id` | Admin | Delete the record |
 | **Staff** | | | |
-| GET | `/staff?search=&department=&active=true` | 🔒 | Directory |
-| GET | `/staff/departments` | 🔒 | Departments with staff counts |
-| GET | `/staff/:id` | 🔒 | Profile |
-| POST | `/staff` 📎 | 🛡️ | Create (file `photo`) |
-| PUT | `/staff/:id` 📎 | 🛡️ | Update |
-| DELETE | `/staff/:id` | 🛡️ | Delete (unassigns their complaints) |
+| GET | `/staff?search=&department=&active=true` | Signed in | Directory |
+| GET | `/staff/departments` | Signed in | Departments with staff counts |
+| GET | `/staff/:id` | Signed in | Profile |
+| POST | `/staff` *(multipart)* | Admin | Create (file `photo`) |
+| PUT | `/staff/:id` *(multipart)* | Admin | Update |
+| DELETE | `/staff/:id` | Admin | Delete (unassigns their complaints) |
 | **Payments** (simulated) | | | |
-| GET | `/payments?status=&type=&search=&student=` | 🔒 | Own / all |
-| GET | `/payments/summary` | 🔒 | Totals by status (+ collected by type) |
-| GET | `/payments/:id` | 🔒 | Details |
-| POST | `/payments` | 🛡️ | Create a record for a student |
-| PUT | `/payments/:id` | 🛡️ | Update (status Paid sets `paidAt`) |
-| DELETE | `/payments/:id` | 🛡️ | Delete |
-| POST | `/payments/:id/pay` | 👤 owner | `{ method: Card\|Bank Transfer }`; marks Paid, no money moves |
+| GET | `/payments?status=&type=&search=&student=` | Signed in | Own / all |
+| GET | `/payments/summary` | Signed in | Totals by status (+ collected by type) |
+| GET | `/payments/:id` | Signed in | Details |
+| POST | `/payments` | Admin | Create a record for a student |
+| PUT | `/payments/:id` | Admin | Update (status Paid sets `paidAt`) |
+| DELETE | `/payments/:id` | Admin | Delete |
+| POST | `/payments/:id/pay` | Student owner | `{ method: Card\|Bank Transfer }`; marks Paid, no money moves |
 | **Complaints & maintenance** | | | |
-| GET | `/complaints?status=&type=&category=&priority=&search=&open=true` | 🔒 | Own / all |
-| GET | `/complaints/:id` | 🔒 | Details with history |
-| POST | `/complaints` 📎 | 👤 | Submit (up to 3 files named `attachments`) |
-| PUT | `/complaints/:id` 📎 | 🔒 owner | Edit while Submitted; may add photos (max 3 total) |
-| PATCH | `/complaints/:id/manage` | 🛡️ | `{ status?, assignedTo?, adminResponse?, priority? }` |
-| DELETE | `/complaints/:id` | 🔒 | Owner while Submitted, or admin |
+| GET | `/complaints?status=&type=&category=&priority=&search=&open=true` | Signed in | Own / all |
+| GET | `/complaints/:id` | Signed in | Details with history |
+| POST | `/complaints` *(multipart)* | Student | Submit (up to 3 files named `attachments`) |
+| PUT | `/complaints/:id` *(multipart)* | Signed in owner | Edit while Submitted; may add photos (max 3 total) |
+| PATCH | `/complaints/:id/manage` | Admin | `{ status?, assignedTo?, adminResponse?, priority? }` |
+| DELETE | `/complaints/:id` | Signed in | Owner while Submitted, or admin |
 | **Visitors** | | | |
-| GET | `/visitors?status=&date=&search=&scope=today\|upcoming` | 🔒 | Own / all |
-| GET | `/visitors/pass/:code` | 🛡️ | Gate lookup by pass code |
-| GET | `/visitors/:id` | 🔒 | Details |
-| POST | `/visitors` | 🔒 | Register (student → Pending, admin → Approved) |
-| PUT | `/visitors/:id` | 🔒 | Edit (student while Pending; admin before check-in) |
-| PATCH | `/visitors/:id/review` | 🛡️ | `{ status: Approved\|Rejected, adminNote? }` |
-| PATCH | `/visitors/:id/check-in` | 🛡️ | Approved visits, on the visit date |
-| PATCH | `/visitors/:id/check-out` | 🛡️ | Checked-in visitors |
-| DELETE | `/visitors/:id` | 🔒 | Owner while Pending, or admin |
+| GET | `/visitors?status=&date=&search=&scope=today\|upcoming` | Signed in | Own / all |
+| GET | `/visitors/pass/:code` | Admin | Gate lookup by pass code |
+| GET | `/visitors/:id` | Signed in | Details |
+| POST | `/visitors` | Signed in | Register (student → Pending, admin → Approved) |
+| PUT | `/visitors/:id` | Signed in | Edit (student while Pending; admin before check-in) |
+| PATCH | `/visitors/:id/review` | Admin | `{ status: Approved\|Rejected, adminNote? }` |
+| PATCH | `/visitors/:id/check-in` | Admin | Approved visits, on the visit date |
+| PATCH | `/visitors/:id/check-out` | Admin | Checked-in visitors |
+| DELETE | `/visitors/:id` | Signed in | Owner while Pending, or admin |
 | **News & Events** | | | |
-| GET | `/news?type=News\|Event&scope=upcoming\|past&category=&search=&limit=` | 🔒 | Published posts (admins also see drafts). News newest first; upcoming events soonest first |
-| GET | `/news/:id` | 🔒 | Details (drafts return 404 for students) |
-| POST | `/news` 📎 | 🛡️ | Create (file `image`). Events need `eventDate`; `endTime` must be after `startTime` |
-| PUT | `/news/:id` 📎 | 🛡️ | Update / publish / unpublish (`isPublished`); a new `image` replaces the old one |
-| DELETE | `/news/:id` | 🛡️ | Delete (also deletes the Cloudinary image) |
+| GET | `/news?type=News\|Event&scope=upcoming\|past&category=&search=&limit=` | Signed in | Published posts (admins also see drafts). News newest first; upcoming events soonest first |
+| GET | `/news/:id` | Signed in | Details (drafts return 404 for students) |
+| POST | `/news` *(multipart)* | Admin | Create (file `image`). Events need `eventDate`; `endTime` must be after `startTime` |
+| PUT | `/news/:id` *(multipart)* | Admin | Update / publish / unpublish (`isPublished`); a new `image` replaces the old one |
+| DELETE | `/news/:id` | Admin | Delete (also deletes the Cloudinary image) |
 | **Dashboards & users** | | | |
-| GET | `/dashboard/student` | 👤 | Upcoming bookings, counts, payments due, featured facilities |
-| GET | `/dashboard/admin` | 🛡️ | Campus counts, payment totals, 7-day bookings, recent items |
-| GET | `/users?role=student&search=` | 🛡️ | List users (e.g. to pick a student for a payment) |
-| PATCH | `/users/:id/status` | 🛡️ | `{ isActive }`: activate or deactivate a student |
+| GET | `/dashboard/student` | Student | Upcoming bookings, counts, payments due, featured facilities |
+| GET | `/dashboard/admin` | Admin | Campus counts, payment totals, 7-day bookings, recent items |
+| GET | `/users?role=student&search=` | Admin | List users (e.g. to pick a student for a payment) |
+| PATCH | `/users/:id/status` | Admin | `{ isActive }`: activate or deactivate a student |
 
 ## Examples
 

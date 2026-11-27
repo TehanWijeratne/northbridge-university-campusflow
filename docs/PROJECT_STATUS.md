@@ -1,78 +1,101 @@
 # Project Status
 
-_Last updated: 26 Nov 2026_
+_Last updated: 27 November 2026_
 
-## ✅ Completed
+## Summary
 
-**Backend (Node.js + Express 5 + MongoDB)**
-- Layered structure: config, models, validation, middleware, controllers, services, routes, utils, scripts
-- JWT authentication, bcrypt hashing, protected routes, role-based authorisation, ownership checks
-- Admin accounts only via `npm run create-admin` or the seed script (no public admin sign-up)
-- All six required modules, plus News & Events, with full CRUD and business rules:
-  - Facilities (with image upload)
-  - Reservations (conflict detection, opening hours, capacity, status workflow, auto-complete of past bookings)
-  - Staff (with photo upload)
-  - Payments (simulated: summaries, overdue detection, auto-billing for paid facility bookings, refunds on cancellation)
-  - Complaints and maintenance (photos, staff assignment, status history)
-  - Visitors (approval, pass codes, gate lookup, check-in and check-out)
-  - **News & Events** (Module 7): news posts and dated events with a cover photo, drafts, upcoming or past filters, admin publishing
-- Student and admin dashboards; student account activation and deactivation
-- Central error handling with consistent JSON and HTTP status codes; Zod validation with per-field errors
-- Image storage through Cloudinary, with a local-disk fallback for development
-- Security: Helmet, CORS, rate-limited auth, regex-escaped search, size limits
-- Sample data for Northbridge University; in-memory dev server; production build; Render blueprint
-- 40 automated API tests (all passing)
+All seven modules are implemented in the API and the mobile app, for both the student and administrator roles. The API has been run locally against MongoDB Atlas with Cloudinary image storage. Nothing has been deployed to a public server yet, and no production mobile build exists.
 
-**Mobile (React Native + Expo SDK 58 + TypeScript)**
-- Branded design system (Poppins, blue and white palette with a lime highlight, pill buttons and toggles, cards, chips, timeline, blue pill tab bar)
-- Splash, first-launch onboarding carousel (3 slides, Next / Skip), welcome, login (Student / Administrator toggle, "Remember me", forgot-password help), registration with validation and a password-strength meter
-- Responsive web layout: split sign-in screens, sidebar navigation and width-limited content on tablets and desktop browsers; facility grid (2–3 columns)
-- Home: category "story" tiles, quick actions, summary cards, upcoming-bookings timeline with day labels; bookings calendar with a large date header; profile stats strip
-- Student: home dashboard, facility browsing and detail, booking with live availability, bookings calendar and list, reservation detail (edit and cancel), services hub, payments (simulated checkout), requests (with photos), visitors (pass), staff directory, profile, edit profile (avatar), change password
-- Admin: dashboard (stats and 7-day chart), facility management (with photos), reservation queue (approve and reject with notes), staff management (with photos), payment records (with summaries), complaint management (assign, status, respond), visitor desk (approve, pass lookup, check-in and check-out), student accounts
-- Loading, empty, error and success states on every screen; branded toasts and confirmation dialogs
-- Persistent sessions (SecureStore); automatic sign-out on an expired token
-- Type check, ESLint and expo-doctor all clean
+## Implemented
 
-**Deployment readiness (verified locally, not yet deployed)**
-- MongoDB Atlas connection via `MONGODB_URI`, with a 15 s timeout, connection-event logs and hints for common Atlas errors
-- Credentials are never logged: connection strings are redacted, startup logs show host and database name only, and production errors carry no stack traces
-- Cloudinary upload service (official SDK, Multer memory storage, no temp files). A failed upload returns a clean `502 Image upload failed` and logs a redacted reason
-- Production config checks: refuses to start without `MONGODB_URI` or `JWT_SECRET`; warns when Cloudinary is missing
-- `PORT` from the environment, `trust proxy` for Render, CORS from `CORS_ORIGIN`, `/api/health`, and a `SIGTERM` handler for graceful shutdown
-- `render.yaml` blueprint (Node 22, root `backend`, health check, generated `JWT_SECRET`, secrets as `sync: false`)
-- The seed script requires `SEED_STUDENT_PASSWORD`, so a real database never gets the public dev password
-- Mobile: separate development and production API URLs (`EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_USE_PRODUCTION_API`, `EXPO_PUBLIC_DEV_API_URL`); production never falls back to localhost; Profile shows the active server
-- `.env` files are git-ignored, with commented `.env.example` templates for backend and mobile
+**API (Node.js, Express 5, MongoDB)**
 
-**Documentation:** README, architecture, database schema, API reference, design system, **environment setup**, deployment guide, **GitHub setup**, testing report (this folder).
+- Layered structure: config, models, validation, middleware, controllers, services, routes.
+- JWT authentication (HS256), bcrypt password hashing, role-based authorisation and ownership checks on every protected route. Admin accounts can only be created with `npm run create-admin`.
+- Modules:
+  - **Facilities**, with photos
+  - **Reservations**: conflict detection, opening hours, capacity, status workflow, automatic completion of past bookings
+  - **Staff**, with photos
+  - **Simulated payments**: summaries, overdue detection, automatic billing for paid facility bookings, refunds on cancellation
+  - **Maintenance & complaints**: photos, staff assignment, status history
+  - **Visitors**: approval, pass codes, gate lookup, check-in and check-out
+  - **News & events**: drafts, upcoming and past events
+- Student and admin dashboards, and activation or deactivation of student accounts.
+- Consistent JSON errors with per-field messages from Zod. No internal details or stack traces in production.
+- Cloudinary image storage (memory upload, no temp files), with a local-disk fallback for development.
+- Helmet, configurable CORS, rate-limited sign-in and registration, escaped search input, request size limits.
+- Startup checks: production refuses to start without `MONGODB_URI` or `JWT_SECRET`. Connection strings and secrets are redacted from logs.
+- Scripts:
+  - `create-admin`: create the administrator or reset its password
+  - `populate`: adds sample content, idempotent, never deletes
+  - `seed`: a destructive reset; needs `--yes` and passwords from `.env`
+  - `dev:memory`: in-memory database with sample data
 
-## ⏳ Outstanding (needs you: accounts and secrets stay on your side)
+**Mobile app (React Native, Expo SDK 58)**
 
-| # | Task | Status | How |
-|---|---|---|---|
-| 1 | Push code to GitHub | see [GITHUB_SETUP.md](GITHUB_SETUP.md) | Remote `origin` → `TehanWijeratne/northbridge-university-campusflow`, branch `main` |
-| 2 | Create the Atlas cluster, user and network access | ⏳ you | [ENVIRONMENT_SETUP.md §1](ENVIRONMENT_SETUP.md) |
-| 3 | Enter `MONGODB_URI`, `JWT_SECRET` and the Cloudinary keys in `backend/.env` and test locally | ⏳ you | `npm run dev` → `/api/health` shows `connected` and `cloudinary` |
-| 4 | Create the Render service and enter the same secrets in the Render dashboard | ⏳ you | [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) steps 1–3 |
-| 5 | Verify the live `/api/health` | ⏳ after step 4 | **Not deployed yet.** Nothing has been verified online |
-| 6 | Create the admin or seed Atlas | ⏳ you | `npm run create-admin` or `npm run seed -- --yes` |
-| 7 | Put the Render URL in `mobile/.env` and test on a real phone with Expo Go | ⏳ you | DEPLOYMENT_GUIDE step 5 |
-| 8 | App icon and native splash artwork | open | `mobile/assets/*` are still Expo template images |
+- Onboarding, welcome, sign-in and registration with validation and a password-strength meter.
+- **Student screens:**
+  - home with a "Next up" card
+  - facility browsing and detail, booking with live availability
+  - bookings calendar and list, payments with simulated checkout
+  - maintenance and complaint requests with photos, visitor passes, staff directory
+  - news and events, profile and password change
+- **Admin screens:**
+  - home with "Needs your approval" and inline Approve / Reject
+  - management screens for facilities, reservations, staff, payments, requests and news
+  - visitor desk with pass lookup and check-in / check-out
+  - student accounts
+- Loading, empty, error and success states throughout. Toasts and confirmation dialogs work the same on iOS, Android and web.
+- Shared filter sheet, one add-button style, and status colours that meet WCAG AA contrast.
+- Responsive layout: bottom tabs on phones, sidebar on tablets and desktop browsers.
+- Sessions stored in the device keychain or keystore, with automatic sign-out when a token expires.
+- Separate development and production API settings. A production build never falls back to `localhost`.
 
-## 🐞 Known issues and limitations
+## Verified
 
-- **Booking race condition:** the overlap check and the insert are two separate operations. Two students submitting the same free slot at the same instant could both succeed. Admin approval re-checks against *approved* bookings, which limits the impact. A full fix would use a MongoDB transaction or a slot-lock collection.
-- **Time zones:** booking dates and times are stored as campus-local strings, and "today" and "past" are judged by the server clock. Render runs in UTC; set a `TZ` environment variable (e.g. `Asia/Colombo` or `Europe/London`) in Render to match the campus.
-- **Status automation is lazy:** "Overdue" payments and "Completed" reservations are updated when those lists are read, not by a scheduled job.
-- **Logout is client-side:** JWTs stay valid until they expire (7 days by default). There is no server-side token revocation list.
-- **No push or email notifications:** students see status changes when they open the app.
-- **Local-disk uploads** (development fallback) are lost when the server redeploys. Use Cloudinary when hosting; the server warns at startup if it isn't configured.
-- **Free Render plan** sleeps after about 15 minutes idle, so the first request then takes 30–60 s.
-- **Not yet verified online:** Atlas, Cloudinary uploads and Render have only been tested with local stand-ins (in-memory MongoDB, local disk). Graceful `SIGTERM` shutdown can't be tested on Windows.
-- **Seed image URLs** point to Unsplash and need internet access.
-- **Web preview** is supported for convenience; the primary targets are iOS and Android.
+| What | How | Result |
+|---|---|---|
+| API test suite | `npm test` (Vitest + Supertest, in-memory MongoDB) | 40 / 40 passed |
+| API type check and build | `npm run typecheck`, `npm run build` | Pass |
+| MongoDB Atlas | API started locally against Atlas; `/api/health` | Connected |
+| Cloudinary | Upload and delete of a test image; 26 sample images uploaded and loading | Pass |
+| End-to-end against Atlas | Scripted API flow: sign-in, facilities, booking request, overlap / past / capacity rejection, admin approve and reject, role checks, events, news | 37 / 37 checks passed |
+| Mobile static checks | `tsc --noEmit`, ESLint, `expo-doctor` | Pass (0 errors, 20 / 20 doctor checks) |
+| Mobile bundle | `expo export --platform android` | Bundles |
+| Mobile screens | Web build at 390×844 and 1440×900 | Rendered and reviewed |
 
-## 💡 Possible next steps
+## Not verified yet
 
-Push notifications (Expo Notifications), QR code passes, a recurring job for overdue and completed statuses, a transaction-based booking lock, pagination on large lists, an offline cache, and dark mode.
+- **Render deployment:** the service hasn't been created, so the live health check, cold starts and graceful `SIGTERM` shutdown are untested online.
+- **A real device:** the app hasn't been tested on a phone through Expo Go against this setup. Screens were reviewed in the web build, which uses the same components.
+- **Production builds:** no Android or iOS production build has been made. See the deployment guide for what that needs.
+
+## Outstanding before a public release
+
+| Task | Notes |
+|---|---|
+| Choose a licence | None yet; `mobile/LICENSE` is Expo's template licence, not the project's |
+| Remove or keep test data in Atlas | See [Test data](#test-data-in-the-connected-database) below |
+| Deploy the API to Render | [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) |
+| App icon and splash artwork | `mobile/assets` still contains Expo's default images |
+| Android release build | Needs EAS configuration, signing, and the hosted API URL; see the deployment guide |
+
+## Test data in the connected database
+
+Sample facilities, events and news were added with `npm run populate`. Testing the booking flow against Atlas also created:
+
+- a student account named **CampusFlow Demo Student** (`demo.student@student.northbridge.edu`)
+- two reservations: an approved Computer Laboratory A booking and a rejected Boardroom 01 booking
+
+Their purpose fields start with "Demo:". Remove them, or keep them for demonstrations, before inviting real users.
+
+## Known limitations
+
+- **Booking race condition:** the overlap check and the insert are separate operations, so two identical requests at the same instant could both be accepted. Admin approval re-checks for conflicts. A transaction or slot lock would close the gap.
+- **Time zones:** dates and times are campus-local strings, and "today" follows the server clock. Set `TZ` on the host.
+- **Lazy status updates:** "Overdue" payments and "Completed" reservations are updated when lists are read, not on a schedule.
+- **Client-side logout:** tokens stay valid until they expire (7 days by default).
+- **No notifications:** there are no push or email notifications.
+- **No self-service password reset.**
+- **Free Render plan:** it sleeps when idle, so the first request after a pause can take 30–60 seconds.
+- **Ageing sample events:** their dates are set relative to the day `populate` runs, so they move to "past" over time.

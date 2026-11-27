@@ -1,21 +1,42 @@
 # Testing Report
 
-Date of last run: 26 Nov 2026 · Environment: Windows 11, Node.js 24.14, Expo SDK 58, in-memory MongoDB 8.2 (mongodb-memory-server).
-
 This report lists only tests that were actually run, with their actual results. Anything **not** tested is listed at the end.
+
+## Latest verification: 27 November 2026
+
+Environment: Windows 11, Node.js 24.14, Expo SDK 58. Atlas and Cloudinary are the project's real (development) accounts.
+
+| Check | Method | Result |
+|---|---|---|
+| API tests | `npm test` (Vitest + Supertest, in-memory MongoDB) | Pass: **40 / 40** |
+| API type check and build | `npm run typecheck`, `npm run build` | Pass |
+| Atlas connection and Cloudinary | Compiled API (`node dist/server.js`, `NODE_ENV=production`) against Atlas; `/api/health` | Pass: `database: connected`, `storage: cloudinary` |
+| Cloudinary upload | Test image uploaded through the API's storage service, then deleted | Pass |
+| Booking flow against Atlas | Scripted API flow: student registration, facility list and detail, booking request (Pending), overlapping / past / over-capacity requests refused, history with status, admin approve and reject with a reason, events and news lists and detail, role checks | Pass: **37 / 37** |
+| Security checks against Atlas (read-only) | Generic message for a wrong password; unsigned and wrongly signed tokens refused; students blocked (403) from six admin endpoints; students see only their own reservations; no password hashes in user lists; production errors carry no stack trace | Pass: **21 / 21** |
+| Mobile static checks | `tsc --noEmit`, `expo lint`, `expo-doctor` | Pass: 0 errors, 0 lint findings, 20 / 20 doctor checks |
+| Mobile bundle | `expo export --platform android` | Pass |
+| Mobile screens | Web build at 390×844 and 1440×900, both roles, sample data and Atlas data | Rendered; reviewed by eye |
+| Dependency audit | `npm audit --omit=dev` | Backend: 0 vulnerabilities. Mobile: 3 moderate, all `minimatch` inside Expo's build tooling (`@expo/fingerprint`), not shipped in the app; npm's only fix downgrades Expo to SDK 52 |
+
+Not run: a physical phone with Expo Go, an Android or iOS production build, and anything on Render (not deployed).
+
+## Earlier run: 26 November 2026
+
+Environment: Windows 11, Node.js 24.14, Expo SDK 58, in-memory MongoDB 8.2 (mongodb-memory-server). The sections below are from this run.
 
 ## Summary
 
 | Layer | Method | Result |
 |---|---|---|
-| Backend API | 40 automated tests (Vitest + Supertest + in-memory MongoDB): `npm test` | ✅ **40 / 40 passed** |
-| Production start | `npm run build`, then `node dist/server.js` with `NODE_ENV=production` against a local MongoDB (see section 4) | ✅ starts; health, auth, rate limit, CORS and seeding checks passed |
-| Backend API | Manual smoke test with `curl` against `npm run dev:memory` | ✅ all checks behaved as expected |
-| Backend build | `npm run build` (tsc), then load `dist/app.js` | ✅ compiles and loads |
-| Mobile static checks | `tsc --noEmit`, ESLint (`eslint-config-expo`, including React Compiler hook rules), `expo-doctor` | ✅ 0 type errors, 0 lint findings, 20/20 doctor checks |
-| Mobile bundle | `expo export --platform web` | ✅ all 40+ routes bundle |
-| Mobile UI (web build) | Screenshots of 35 screens in headless Microsoft Edge at 390×844 (phone), plus 10 key screens at 1440×900 (desktop), both roles, against the live dev API | ✅ every screen rendered, 0 page or console errors (after the fixes below) |
-| Mobile UI end-to-end (web build) | Scripted user flows in headless Edge (typing, tapping, confirm dialogs, file picker) | ✅ **26 / 26** automated checks on fresh sample data (details below) |
+| Backend API | 40 automated tests (Vitest + Supertest + in-memory MongoDB): `npm test` | Pass: **40 / 40 passed** |
+| Production start | `npm run build`, then `node dist/server.js` with `NODE_ENV=production` against a local MongoDB (see section 4) | Pass: starts; health, auth, rate limit, CORS and seeding checks passed |
+| Backend API | Manual smoke test with `curl` against `npm run dev:memory` | Pass: all checks behaved as expected |
+| Backend build | `npm run build` (tsc), then load `dist/app.js` | Pass: compiles and loads |
+| Mobile static checks | `tsc --noEmit`, ESLint (`eslint-config-expo`, including React Compiler hook rules), `expo-doctor` | Pass: 0 type errors, 0 lint findings, 20/20 doctor checks |
+| Mobile bundle | `expo export --platform web` | Pass: all 40+ routes bundle |
+| Mobile UI (web build) | Screenshots of 35 screens in headless Microsoft Edge at 390×844 (phone), plus 10 key screens at 1440×900 (desktop), both roles, against the live dev API | Pass: every screen rendered, 0 page or console errors (after the fixes below) |
+| Mobile UI end-to-end (web build) | Scripted user flows in headless Edge (typing, tapping, confirm dialogs, file picker) | Pass: **26 / 26** automated checks on fresh sample data (details below) |
 
 ## 1. Backend automated tests (`backend/tests/api.test.mts`)
 
@@ -55,25 +76,25 @@ Script: `flow.js` (kept outside the repo). It drives the real UI against the run
 
 | # | Flow / check | Result |
 |---|---|---|
-| 1–4 | First launch shows onboarding → Next shows slide 2 → Skip lands on welcome → onboarding not shown again after reload | ✅ ✅ ✅ ✅ |
-| 5 | Login with empty form shows field errors | ✅ |
-| 6 | Wrong password shows the server error banner | ✅ |
-| 7 | Correct login → student home ("Welcome back, Peter") | ✅ |
-| 8 | Facility search filters the list | ✅ |
-| 9 | Facility detail opens, "Book this facility" | ✅ |
-| 10 | Booking: cost summary for a paid facility ($15) | ✅ |
-| 11 | Booking: purpose is required | ✅ |
-| 12 | Booking submitted → reservation detail shows Pending | ✅ |
-| 13 | Maintenance request: photo picked through the file chooser, thumbnail shown | ✅ |
-| 14 | Request submitted, ticket `MNT-…` shown | ✅ |
-| 15 | Uploaded photo rendered on the detail page | ✅ |
-| 16 | Visitor registration → pending pass | ✅ |
-| 17 | Simulated payment → "Payment successful" | ✅ |
-| 18 | Sign out (confirm dialog) → welcome | ✅ |
-| 19 | Admin login (Administrator tab) → dashboard | ✅ |
-| 20–21 | Admin approves the booking (with note) → booking-fee payment appears | ✅ ✅ |
-| 22–24 | Admin approves visitor → check-in → check-out | ✅ ✅ ✅ |
-| 25–26 | Facility form: validation errors, then successful create → detail | ✅ ✅ |
+| 1–4 | First launch shows onboarding → Next shows slide 2 → Skip lands on welcome → onboarding not shown again after reload | Pass |
+| 5 | Login with empty form shows field errors | Pass: |
+| 6 | Wrong password shows the server error banner | Pass: |
+| 7 | Correct login → student home ("Welcome back, Peter") | Pass: |
+| 8 | Facility search filters the list | Pass: |
+| 9 | Facility detail opens, "Book this facility" | Pass: |
+| 10 | Booking: cost summary for a paid facility ($15) | Pass: |
+| 11 | Booking: purpose is required | Pass: |
+| 12 | Booking submitted → reservation detail shows Pending | Pass: |
+| 13 | Maintenance request: photo picked through the file chooser, thumbnail shown | Pass: |
+| 14 | Request submitted, ticket `MNT-…` shown | Pass: |
+| 15 | Uploaded photo rendered on the detail page | Pass: |
+| 16 | Visitor registration → pending pass | Pass: |
+| 17 | Simulated payment → "Payment successful" | Pass: |
+| 18 | Sign out (confirm dialog) → welcome | Pass: |
+| 19 | Admin login (Administrator tab) → dashboard | Pass: |
+| 20–21 | Admin approves the booking (with note) → booking-fee payment appears | Pass: Pass: |
+| 22–24 | Admin approves visitor → check-in → check-out | Pass: Pass: Pass: |
+| 25–26 | Facility form: validation errors, then successful create → detail | Pass: Pass: |
 
 The onboarding "Get started" button was also checked separately: it lands on the registration screen.
 
@@ -103,19 +124,19 @@ The compiled server (`dist/server.js`) was started with `NODE_ENV=production`, a
 
 | Check | Result |
 |---|---|
-| `MONGODB_URI` missing in production | ✅ refuses to start: "MONGODB_URI is required in production (Render dashboard > …)" |
-| Wrong credentials / unreachable DB (URI containing a fake password) | ✅ fails with a hint; **the password does not appear anywhere in the output** |
-| Cloudinary not configured | ✅ startup warning that images would be lost on redeploy |
-| Normal start | ✅ logs host and database only, `listening on port 5055` |
-| `GET /api/health` | ✅ `status ok, database connected, environment production` |
-| Protected route without token | ✅ 401 |
-| Login behind a proxy (`X-Forwarded-For`) | ✅ rate-limit headers present (`30-in-15min`) |
-| Error responses in production | ✅ no stack traces |
-| CORS preflight | ✅ `Access-Control-Allow-Origin` returned |
-| `npm run seed -- --yes` without `SEED_STUDENT_PASSWORD` | ✅ refused |
-| Seeded students: public dev password `Student@123` | ✅ rejected (401); chosen password accepted (200) |
-| News API on the production build | ✅ upcoming events returned in date order |
-| Graceful shutdown on `SIGTERM` | ⚠️ not testable on Windows (no SIGTERM); first confirmed on Render |
+| `MONGODB_URI` missing in production | Pass: refuses to start: "MONGODB_URI is required in production (Render dashboard > …)" |
+| Wrong credentials / unreachable DB (URI containing a fake password) | Pass: fails with a hint; **the password does not appear anywhere in the output** |
+| Cloudinary not configured | Pass: startup warning that images would be lost on redeploy |
+| Normal start | Pass: logs host and database only, `listening on port 5055` |
+| `GET /api/health` | Pass: `status ok, database connected, environment production` |
+| Protected route without token | Pass: 401 |
+| Login behind a proxy (`X-Forwarded-For`) | Pass: rate-limit headers present (`30-in-15min`) |
+| Error responses in production | Pass: no stack traces |
+| CORS preflight | Pass: `Access-Control-Allow-Origin` returned |
+| `npm run seed -- --yes` without `SEED_STUDENT_PASSWORD` | Pass: refused |
+| Seeded students on a real database: no fixed password | Pass: `npm run seed` refuses to run without `SEED_STUDENT_PASSWORD` |
+| News API on the production build | Pass: upcoming events returned in date order |
+| Graceful shutdown on `SIGTERM` | Note: not testable on Windows (no SIGTERM); first confirmed on Render |
 
 ## Not tested (honest gaps)
 

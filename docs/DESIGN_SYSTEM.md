@@ -60,13 +60,13 @@ Font: **Poppins** (Google Fonts, loaded with `@expo-google-fonts/poppins`), a ge
 | `IconButton` | Round, with optional numeric badge (e.g. pending approvals) |
 | `Card` | White, `lg` radius, optional `onPress` with a press-scale effect |
 | `Badge` | Status pill; tone picked automatically from `statusTone` |
-| `Chip` / `ChipRow` | Horizontal filter chips (reference: "Channels"); selected = solid blue |
+| `Chip` / `ChipRow` | Horizontal filter chips; selected = solid blue |
 | `Segmented` | Pill toggle on a light track; the active option is a raised white pill with blue text (e.g. Student / Administrator) |
 | `FilterButton` | "Filters" chip that opens a bottom sheet of secondary filters and shows how many are active; sits first in a `ChipRow` |
 | `HeaderAdd` | The one "create" action in a list header: compact blue pill with a plus and a short verb ("New", "Book") |
 | `ReservationQuickActions` / `VisitorQuickActions` | Approve / Reject / Check in / Check out directly on admin queue cards |
 | `DateStrip` | Horizontally scrolling weekday pills, today highlighted, blue dots for days with bookings (lime when the day is selected) |
-| `ReservationTimelineItem` | Time column + dot/line + card (reference: "Calendar & Events" timeline) |
+| `ReservationTimelineItem` | Time column + dot/line + card |
 | `TextField` | Label, icon, focus ring, inline error with icon, password show/hide, multiline |
 | `SelectField` / `Sheet` | Bottom-sheet picker with optional search |
 | `DateField` / `TimeField` | Custom calendar and time-slot pickers (same look on iOS, Android and web) |

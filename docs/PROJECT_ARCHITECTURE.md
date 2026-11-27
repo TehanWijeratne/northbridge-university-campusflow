@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart LR
-    subgraph Device["📱 Phone (Expo Go / app build)"]
+    subgraph Device["Phone (Expo Go / app build)"]
         UI["React Native screens<br/>(Expo Router)"]
         AX["Axios client<br/>+ JWT interceptor"]
         SS[("expo-secure-store<br/>JWT token")]
@@ -12,7 +12,7 @@ flowchart LR
         AX <--> SS
     end
 
-    subgraph Host["☁️ Render / Railway"]
+    subgraph Host["Render"]
         API["Express 5 REST API<br/>/api/*"]
         MW["Middleware chain<br/>helmet · cors · rate-limit<br/>protect · authorize · multer · zod"]
         CTRL["Controllers + services"]
@@ -71,7 +71,7 @@ When an admin **approves** a booking for a facility with an hourly rate, `create
 | `services/` | Business logic shared between controllers: reservation rules and conflicts, file storage |
 | `routes/` | All routers and the middleware order for each route |
 | `utils/` | `ApiError`, JWT helpers, response envelope, code generators, safe regex search |
-| `scripts/` | `seed`, `create-admin`, `dev:memory`, sample data |
+| `scripts/` | `create-admin`, `populate` (non-destructive sample content), `seed` (destructive reset), `dev:memory`, sample data |
 
 **Error handling.** Controllers simply `throw ApiError.notFound()` (etc.). Express 5 forwards async errors to `errorHandler`, which also translates Mongoose validation, cast and duplicate-key errors and Multer errors into consistent responses:
 
