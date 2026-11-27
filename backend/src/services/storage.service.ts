@@ -13,7 +13,7 @@ import { redact } from '../utils/redact';
  *   --> { url, publicId } saved on the document --> url returned to the app.
  *
  * Cloudinary is used whenever credentials are configured (required for deployment because
- * Render/Railway disks are wiped on every redeploy). Without credentials we fall back to the
+ * Render's disk is wiped on every redeploy). Without credentials we fall back to the
  * local ./uploads folder so the project still runs on a development machine.
  */
 // backend/uploads, independent of the directory the server was started from.

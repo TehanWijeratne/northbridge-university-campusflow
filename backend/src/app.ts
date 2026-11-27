@@ -11,7 +11,7 @@ import { UPLOAD_DIR } from './services/storage.service';
 export function createApp() {
   const app = express();
 
-  app.set('trust proxy', 1); // Render/Railway sit behind a proxy - needed for correct client IPs (rate limiting)
+  app.set('trust proxy', 1); // Render sits behind a proxy - needed for correct client IPs (rate limiting)
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(cors({ origin: env.corsOrigin === '*' ? true : env.corsOrigin.split(',').map((o) => o.trim()) }));
   app.use(express.json({ limit: '1mb' }));

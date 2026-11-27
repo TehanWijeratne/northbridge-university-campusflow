@@ -8,9 +8,10 @@ export interface TokenPayload {
 }
 
 export function signToken(payload: TokenPayload): string {
-  return jwt.sign(payload, env.jwtSecret, { expiresIn: env.jwtExpiresIn as SignOptions['expiresIn'] });
+  return jwt.sign(payload, env.jwtSecret, { algorithm: 'HS256', expiresIn: env.jwtExpiresIn as SignOptions['expiresIn'] });
 }
 
 export function verifyToken(token: string): TokenPayload {
-  return jwt.verify(token, env.jwtSecret) as unknown as TokenPayload;
+  // Pin the algorithm so a token can't choose how it is verified.
+  return jwt.verify(token, env.jwtSecret, { algorithms: ['HS256'] }) as unknown as TokenPayload;
 }

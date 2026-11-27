@@ -7,14 +7,16 @@ import { seedDatabase } from '../src/scripts/seedData';
 export const app = createApp();
 let mongo: MongoMemoryServer;
 
-export const ADMIN = { email: 'admin@northbridge.edu', password: 'Admin@12345' };
-export const STUDENT = { email: 'peter.jackson@student.northbridge.edu', password: 'Student@123' };
-export const STUDENT2 = { email: 'aisha.rahman@student.northbridge.edu', password: 'Student@123' };
+// Fixture passwords for the throwaway in-memory test database only.
+const TEST_STUDENT_PASSWORD = 'test-student-pass';
+export const ADMIN = { email: 'admin@northbridge.edu', password: 'test-admin-pass' };
+export const STUDENT = { email: 'peter.jackson@student.northbridge.edu', password: TEST_STUDENT_PASSWORD };
+export const STUDENT2 = { email: 'aisha.rahman@student.northbridge.edu', password: TEST_STUDENT_PASSWORD };
 
 export async function startDb() {
   mongo = await MongoMemoryServer.create();
   await mongoose.connect(mongo.getUri('campusflow-test'));
-  await seedDatabase({ adminEmail: ADMIN.email, adminPassword: ADMIN.password, log: false });
+  await seedDatabase({ adminEmail: ADMIN.email, adminPassword: ADMIN.password, studentPassword: TEST_STUDENT_PASSWORD, log: false });
 }
 
 export async function stopDb() {

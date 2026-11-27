@@ -4,10 +4,7 @@ import { User } from '../models/User';
 import { ApiError } from '../utils/ApiError';
 import { verifyToken } from '../utils/jwt';
 
-/**
- * Verifies the "Authorization: Bearer <token>" header and loads the user.
- * Any route behind this middleware is a protected route.
- */
+/** Verifies the "Authorization: Bearer <token>" header and loads the user (role and active flag come from the database, not the token). */
 export async function protect(req: Request, _res: Response, next: NextFunction) {
   const header = req.headers.authorization;
   if (!header?.startsWith('Bearer ')) throw ApiError.unauthorized();
@@ -37,7 +34,6 @@ export function authorize(...roles: Role[]) {
 
 export const adminOnly = authorize('admin');
 
-/** Convenience helpers for controllers. */
 export function currentUser(req: Request) {
   if (!req.user) throw ApiError.unauthorized();
   return req.user;

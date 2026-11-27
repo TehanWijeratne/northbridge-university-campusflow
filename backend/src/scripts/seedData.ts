@@ -56,10 +56,7 @@ const STUDENTS = [
   { name: 'Jordan Ellis', email: 'jordan.ellis@student.northbridge.edu', studentId: 'NBU240288', faculty: 'Faculty of Humanities & Sciences', phone: '+1 555 010 6652' },
 ];
 
-/** Password for the demo students in the LOCAL in-memory dev server and tests only. The real seed script requires SEED_STUDENT_PASSWORD. */
-export const DEMO_STUDENT_PASSWORD = 'Student@123';
-
-export async function seedDatabase(opts: { adminEmail: string; adminPassword: string; adminName?: string; studentPassword?: string; log?: boolean }) {
+export async function seedDatabase(opts: { adminEmail: string; adminPassword: string; adminName?: string; studentPassword: string; log?: boolean }) {
   const log = (...a: unknown[]) => opts.log !== false && console.log('[seed]', ...a);
 
   await Promise.all([
@@ -70,7 +67,7 @@ export async function seedDatabase(opts: { adminEmail: string; adminPassword: st
   // Users (created one-by-one so the password hashing hook runs)
   const admin = await User.create({ name: opts.adminName ?? 'Campus Administrator', email: opts.adminEmail, password: opts.adminPassword, role: 'admin', phone: '+1 555 010 0001' });
   const students = [];
-  for (const s of STUDENTS) students.push(await User.create({ ...s, password: opts.studentPassword ?? DEMO_STUDENT_PASSWORD, role: 'student' }));
+  for (const s of STUDENTS) students.push(await User.create({ ...s, password: opts.studentPassword, role: 'student' }));
   const [peter, aisha, lucas, meilin, jordan] = students;
   log(`users: 1 admin, ${students.length} students`);
 

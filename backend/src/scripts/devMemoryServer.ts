@@ -8,18 +8,24 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import { createApp } from '../app';
 import { connectDatabase } from '../config/db';
 import { env } from '../config/env';
-import { DEMO_STUDENT_PASSWORD, seedDatabase } from './seedData';
+import crypto from 'node:crypto';
+import { seedDatabase } from './seedData';
 
 async function main() {
   const mongo = await MongoMemoryServer.create();
   await connectDatabase(mongo.getUri('campusflow'));
-  const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@12345';
-  const result = await seedDatabase({ adminEmail: 'admin@northbridge.edu', adminPassword });
+  // Passwords come from .env when set (and are then never printed); otherwise a random one is
+  // generated for this run only, so there is no fixed password anyone could rely on.
+  const random = () => crypto.randomBytes(9).toString('base64url');
+  const adminPassword = process.env.ADMIN_PASSWORD || random();
+  const studentPassword = process.env.SEED_STUDENT_PASSWORD || random();
+  const result = await seedDatabase({ adminEmail: 'admin@northbridge.edu', adminPassword, studentPassword });
+  const shown = (fromEnv: string | undefined, value: string, name: string) => (fromEnv ? `(${name} from .env)` : `${value}  (generated for this run)`);
 
   const server = createApp().listen(env.port, '0.0.0.0', () => {
     console.log(`\n[dev:memory] CampusFlow API on http://localhost:${env.port}  (in-memory DB - data resets on restart)`);
-    console.log(`[dev:memory] Admin:   ${result.admin} / ${adminPassword}`);
-    console.log(`[dev:memory] Student: ${result.students[0]} / ${DEMO_STUDENT_PASSWORD}\n`);
+    console.log(`[dev:memory] Admin:   ${result.admin} / ${shown(process.env.ADMIN_PASSWORD, adminPassword, 'ADMIN_PASSWORD')}`);
+    console.log(`[dev:memory] Student: ${result.students[0]} / ${shown(process.env.SEED_STUDENT_PASSWORD, studentPassword, 'SEED_STUDENT_PASSWORD')}\n`);
   });
   server.on('error', (err: NodeJS.ErrnoException) => {
     console.error(err.code === 'EADDRINUSE' ? `[api] port ${env.port} is already in use - stop the other server first` : err);
