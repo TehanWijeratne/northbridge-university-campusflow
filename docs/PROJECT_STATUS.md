@@ -23,7 +23,7 @@ All seven modules are implemented in the API and the mobile app, for both the st
 - Student and admin dashboards, and activation or deactivation of student accounts.
 - Consistent JSON errors with per-field messages from Zod. No internal details or stack traces in production.
 - Cloudinary image storage (memory upload, no temp files), with a local-disk fallback for development.
-- Helmet, configurable CORS, rate-limited sign-in and registration, escaped search input, request size limits.
+- Helmet (with HSTS), HTTPS enforced in production, CORS limited to listed origins, rate-limited sign-in and registration, university-email-only sign-up without account enumeration, admin IDs hidden from students, escaped search input, request size limits.
 - Startup checks: the API refuses to start without a `JWT_SECRET` of at least 32 characters (outside tests), and production also requires `MONGODB_URI`. Connection strings and secrets are redacted from logs.
 - Scripts:
   - `create-admin`: create the administrator or reset its password
@@ -55,7 +55,7 @@ All seven modules are implemented in the API and the mobile app, for both the st
 
 | What | How | Result |
 |---|---|---|
-| API test suite | `npm test` (Vitest + Supertest, in-memory MongoDB) | 40 / 40 passed |
+| API test suite | `npm test` (Vitest + Supertest, in-memory MongoDB) | 52 / 52 passed |
 | API type check and build | `npm run typecheck`, `npm run build` | Pass |
 | MongoDB Atlas | API started locally against Atlas; `/api/health` | Connected |
 | Cloudinary | Upload and delete of a test image; 26 sample images uploaded and loading | Pass |

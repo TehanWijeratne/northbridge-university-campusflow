@@ -14,7 +14,8 @@ async function main() {
   const server = app.listen(env.port, '0.0.0.0', () => {
     console.log(`[api] listening on port ${env.port}`);
     console.log(`[api] file storage: ${cloudinaryEnabled ? 'Cloudinary' : 'local disk (development only)'}`);
-    console.log(`[api] CORS origins: ${env.corsOrigin}`);
+    const cors = env.corsOrigins === '*' ? '* (development)' : env.corsOrigins.join(', ') || 'none (native app only)';
+    console.log(`[api] CORS origins: ${cors}`);
   });
   server.on('error', (err: NodeJS.ErrnoException) => {
     console.error(err.code === 'EADDRINUSE' ? `[api] port ${env.port} is already in use - stop the other server first` : redact(err));

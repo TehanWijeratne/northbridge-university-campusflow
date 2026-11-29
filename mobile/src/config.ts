@@ -26,7 +26,12 @@ function resolveApiUrl(): { url: string; mode: 'production' | 'development'; pro
   if (!__DEV__ || USE_PROD_IN_DEV) {
     if (!PROD_URL) return { url: '', mode: 'production', problem: 'EXPO_PUBLIC_API_URL is not set. Add your Render backend URL to mobile/.env and restart Expo.' };
     // A phone cannot reach the computer's localhost (a browser on the same computer can, e.g. for local web testing).
-    if (Platform.OS !== 'web' && /localhost|127\.0\.0\.1/.test(PROD_URL)) return { url: PROD_URL, mode: 'production', problem: 'EXPO_PUBLIC_API_URL points to localhost, which a phone cannot reach. Use your Render URL.' };
+    const isLocal = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(PROD_URL);
+    if (Platform.OS !== 'web' && isLocal) return { url: PROD_URL, mode: 'production', problem: 'EXPO_PUBLIC_API_URL points to localhost, which a phone cannot reach. Use your Render URL.' };
+    // Production traffic carries the sign-in token, so it must be encrypted. Only a local web test may use http.
+    if (!PROD_URL.startsWith('https://') && !(Platform.OS === 'web' && isLocal)) {
+      return { url: '', mode: 'production', problem: 'EXPO_PUBLIC_API_URL must start with https:// (the API refuses unencrypted connections).' };
+    }
     return { url: PROD_URL, mode: 'production' };
   }
   return { url: DEV_URL || lanDevUrl(), mode: 'development' };

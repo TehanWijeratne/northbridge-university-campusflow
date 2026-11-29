@@ -122,7 +122,7 @@ export interface Complaint {
   status: ComplaintStatus;
   assignedTo?: Pick<Staff, '_id' | 'title' | 'firstName' | 'lastName' | 'jobTitle' | 'department' | 'photo' | 'email' | 'phone'> | null;
   adminResponse: string;
-  history: { status: ComplaintStatus; note: string; at: string; changedBy?: { name: string; role: Role } }[];
+  history: { status: ComplaintStatus; note: string; at: string; changedBy?: { name: string } }[];
   createdAt: string;
   resolvedAt?: string;
 }
@@ -194,7 +194,7 @@ export interface NewsItem {
   endTime?: string;
   location?: string;
   isPublished: boolean;
-  createdBy?: { _id: string; name: string };
+  createdBy?: { name: string };
   createdAt: string;
 }
 export const NEWS_CATEGORIES = ['Campus', 'Academic', 'Sports', 'Clubs & Societies', 'Careers', 'Wellbeing'];

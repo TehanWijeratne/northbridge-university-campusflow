@@ -18,8 +18,6 @@ services:
         value: "22"
       - key: JWT_EXPIRES_IN
         value: 7d
-      - key: CORS_ORIGIN
-        value: "*"
       - key: JWT_SECRET
         generateValue: true
       - key: MONGODB_URI

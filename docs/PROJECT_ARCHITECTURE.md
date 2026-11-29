@@ -79,7 +79,7 @@ When an admin **approves** a booking for a facility with an hourly rate, `create
 { "success": false, "message": "Enter a valid email address", "errors": { "email": "Enter a valid email address" } }
 ```
 
-**Security measures.** bcrypt (12 rounds) password hashing; `password` excluded from queries and JSON; JWT expiry; role checks on every admin route; ownership checks (students get `404` for other students' records); Helmet headers; rate-limited login/register; search input regex-escaped; body size limits; file type and size validation (JPEG/PNG/WEBP/HEIC, 5 MB); secrets only via environment variables.
+**Security measures.** bcrypt (12 rounds) password hashing; `password` excluded from queries and JSON; JWT expiry; role checks on every admin route; ownership checks (students get `404` for other students' records); Helmet headers; rate-limited login/register; sign-up limited to university email domains, with one non-revealing message for taken emails/IDs and constant-time rejection of unknown emails; HTTPS enforced in production (HSTS via Helmet); CORS limited to listed origins; administrators' IDs hidden from students; search input regex-escaped; body size limits; file type and size validation (JPEG/PNG/WEBP/HEIC, 5 MB); secrets only via environment variables.
 
 ## Mobile structure (`mobile/src`)
 
@@ -117,4 +117,4 @@ When the session changes (login, logout, or an expired token returning 401), the
 
 **State.** Server data is fetched per screen through `useApi` (no global cache). It refetches silently when a screen regains focus, so lists update after edits. The only global state is the authenticated user (`AuthContext`).
 
-**Session persistence.** The JWT is stored in the device keychain/keystore through `expo-secure-store` (or `localStorage` in the web preview). On launch the app restores it and verifies it with `GET /api/auth/me`.
+**Session persistence.** The JWT is stored in the device keychain/keystore through `expo-secure-store` (or `sessionStorage` in the web preview, so it is cleared when the tab closes). On launch the app restores it and verifies it with `GET /api/auth/me`.

@@ -1,6 +1,8 @@
+import bcrypt from 'bcryptjs';
+import crypto from 'node:crypto';
 import type { Request, Response } from 'express';
 import { currentUser } from '../middleware/auth';
-import { User, type UserDoc } from '../models/User';
+import { BCRYPT_ROUNDS, User, type UserDoc } from '../models/User';
 import { deleteImage, uploadImage } from '../services/storage.service';
 import { ApiError } from '../utils/ApiError';
 import { ok } from '../utils/http';
@@ -10,25 +12,44 @@ function authResponse(user: UserDoc) {
   return { token: signToken({ sub: String(user._id), role: user.role, ver: user.tokenVersion ?? 0 }), user: user.toJSON() };
 }
 
+/**
+ * One message for "email taken" and "student ID taken", with no per-field hint, so sign-up cannot be
+ * used to test which address or ID belongs to someone. (Sign-up is also limited to university
+ * email domains and rate-limited.)
+ */
+const ACCOUNT_EXISTS = 'An account with these details already exists. Try signing in, or contact Student Affairs.';
+
 /** POST /api/auth/register - public sign-up. Always creates a STUDENT (admins cannot self-register). */
 export async function register(req: Request, res: Response) {
   const { name, email, password, studentId, phone, faculty } = req.body;
-  if (await User.exists({ email })) {
-    throw ApiError.conflict('An account with this email already exists', { email: 'Email already registered' });
+  if (await User.exists({ $or: [{ email }, { studentId }] })) throw ApiError.conflict(ACCOUNT_EXISTS);
+  try {
+    const user = await User.create({ name, email, password, studentId, phone, faculty, role: 'student' });
+    ok(res, authResponse(user), 201, 'Welcome to CampusFlow!');
+  } catch (err) {
+    // Two sign-ups racing for the same email/ID: the unique index wins; answer the same way.
+    if ((err as { code?: number }).code === 11000) throw ApiError.conflict(ACCOUNT_EXISTS);
+    throw err;
   }
-  if (await User.exists({ studentId })) {
-    throw ApiError.conflict('This student ID is already registered', { studentId: 'Student ID already registered' });
-  }
-  const user = await User.create({ name, email, password, studentId, phone, faculty, role: 'student' });
-  ok(res, authResponse(user), 201, 'Welcome to CampusFlow!');
+}
+
+/**
+ * A real bcrypt hash (of a random value nobody knows) to compare against when the email is unknown,
+ * so that "no such account" takes as long as "wrong password" and response timing reveals nothing.
+ */
+let dummyHash: Promise<string> | undefined;
+function timingDummyHash() {
+  dummyHash ??= bcrypt.hash(crypto.randomBytes(16).toString('hex'), BCRYPT_ROUNDS);
+  return dummyHash;
 }
 
 /** POST /api/auth/login - shared by students and administrators. */
 export async function login(req: Request, res: Response) {
   const { email, password } = req.body;
   const user = await User.findOne({ email }).select('+password');
-  // Same message for unknown email and wrong password, so attackers cannot discover accounts.
-  if (!user || !(await user.comparePassword(password))) {
+  // Same message (and the same bcrypt work) for unknown email and wrong password.
+  const valid = user ? await user.comparePassword(password) : await bcrypt.compare(password, await timingDummyHash()).then(() => false);
+  if (!user || !valid) {
     throw ApiError.unauthorized('Incorrect email or password');
   }
   if (!user.isActive) throw ApiError.forbidden('This account has been deactivated. Contact Student Affairs.');

@@ -29,7 +29,7 @@ Environment: Windows 11, Node.js 24.14, Expo SDK 58, in-memory MongoDB 8.2 (mong
 
 | Layer | Method | Result |
 |---|---|---|
-| Backend API | 40 automated tests (Vitest + Supertest + in-memory MongoDB): `npm test` | Pass: **40 / 40 passed** |
+| Backend API | 52 automated tests (Vitest + Supertest + in-memory MongoDB): `npm test` | Pass: **52 / 52 passed** |
 | Production start | `npm run build`, then `node dist/server.js` with `NODE_ENV=production` against a local MongoDB (see section 4) | Pass: starts; health, auth, rate limit, CORS and seeding checks passed |
 | Backend API | Manual smoke test with `curl` against `npm run dev:memory` | Pass: all checks behaved as expected |
 | Backend build | `npm run build` (tsc), then load `dist/app.js` | Pass: compiles and loads |
@@ -40,7 +40,7 @@ Environment: Windows 11, Node.js 24.14, Expo SDK 58, in-memory MongoDB 8.2 (mong
 
 ## 1. Backend automated tests (`backend/tests/api.test.mts`)
 
-Run: `cd backend && npm test` → `Test Files 1 passed · Tests 40 passed`.
+Run: `cd backend && npm test` → `Test Files 1 passed · Tests 52 passed`.
 
 | Area | What is verified |
 |---|---|

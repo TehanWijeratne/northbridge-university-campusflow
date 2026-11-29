@@ -43,11 +43,14 @@ const userSchema = new Schema<IUser, UserModel, IUserMethods>(
   { timestamps: true, toJSON: toJSONOptions },
 );
 
-// Hash the password whenever it is set or changed. 12 salt rounds balances speed and security.
+/** 12 salt rounds balances speed and security. */
+export const BCRYPT_ROUNDS = 12;
+
+// Hash the password whenever it is set or changed.
 // A changed password also signs the account out everywhere else.
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
-  this.password = await bcrypt.hash(this.password, 12);
+  this.password = await bcrypt.hash(this.password, BCRYPT_ROUNDS);
   if (!this.isNew) this.tokenVersion = (this.tokenVersion ?? 0) + 1;
 });
 

@@ -45,7 +45,8 @@ Open `backend/.env` in VS Code. Check that its tab shows the name **`.env`**, no
 | `CLOUDINARY_API_SECRET` | For uploads | Same page (click the eye icon to reveal it) | `<api-secret>` |
 | `PORT` | | | `5000` (leave it out on Render) |
 | `NODE_ENV` | | | `development` locally |
-| `CORS_ORIGIN` | | | `*` |
+| `CORS_ORIGIN` | | Only if a web build calls the API from another origin | empty (`*` is accepted in development only) |
+| `STUDENT_EMAIL_DOMAINS` | | Domains allowed to sign up as students | `student.northbridge.edu` |
 | `PUBLIC_BASE_URL` | | Only for local-disk images | leave empty |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | for scripts | You choose | used by `npm run create-admin` / `npm run seed` |
 | `SEED_STUDENT_PASSWORD` | for `seed` | You choose (8+ characters) | password of every sample student created by `npm run seed` (and by `dev:memory`) |

@@ -27,17 +27,45 @@ describe('Authentication', () => {
 
   it('ignores an attempt to self-register as admin', async () => {
     const res = await request(app).post('/api/auth/register').send({
-      name: 'Sneaky', email: 'sneaky@x.com', password: 'Campus2026', studentId: 'NBU250778', role: 'admin',
+      name: 'Sneaky', email: 'sneaky@student.northbridge.edu', password: 'Campus2026', studentId: 'NBU250778', role: 'admin',
     });
     expect(res.status).toBe(201);
     expect(res.body.data.user.role).toBe('student');
   });
 
-  it('rejects duplicate emails with 409', async () => {
-    const res = await request(app).post('/api/auth/register').send({
+  it('rejects a taken email or student ID with the same 409, without saying which', async () => {
+    const takenEmail = await request(app).post('/api/auth/register').send({
       name: 'Dup', email: STUDENT.email, password: 'Campus2026', studentId: 'NBU250779',
     });
-    expect(res.status).toBe(409);
+    const takenId = await request(app).post('/api/auth/register').send({
+      name: 'Dup', email: 'brand.new@student.northbridge.edu', password: 'Campus2026', studentId: 'NBU250777',
+    });
+    expect(takenEmail.status).toBe(409);
+    expect(takenId.status).toBe(409);
+    expect(takenEmail.body.message).toBe(takenId.body.message);
+    expect(takenEmail.body.errors).toBeUndefined();
+    expect(takenId.body.errors).toBeUndefined();
+  });
+
+  it('only lets university email domains sign up', async () => {
+    const outside = await request(app).post('/api/auth/register').send({
+      name: 'Outsider', email: 'someone@gmail.com', password: 'Campus2026', studentId: 'NBU250781',
+    });
+    expect(outside.status).toBe(400);
+    expect(outside.body.errors.email).toMatch(/university email/i);
+    const { hasAllowedDomain } = await import('../src/validation/schemas');
+    const allowed = ['student.northbridge.edu'];
+    expect(hasAllowedDomain('a@student.northbridge.edu', allowed)).toBe(true);
+    expect(hasAllowedDomain('a@student.northbridge.edu.evil.com', allowed)).toBe(false);
+    expect(hasAllowedDomain('a@evilstudent.northbridge.edu', allowed)).toBe(false);
+    expect(hasAllowedDomain('student.northbridge.edu', allowed)).toBe(false);
+  });
+
+  it('answers an unknown email exactly like a wrong password', async () => {
+    const unknown = await request(app).post('/api/auth/login').send({ email: 'nobody@student.northbridge.edu', password: 'Wrong123' });
+    const wrong = await request(app).post('/api/auth/login').send({ ...STUDENT, password: 'Wrong123' });
+    expect(unknown.status).toBe(401);
+    expect(unknown.body).toEqual(wrong.body);
   });
 
   it('returns field errors for invalid registration input', async () => {
@@ -543,6 +571,51 @@ describe('Security', () => {
     process.env.CLOUDINARY_API_SECRET = 'cloud-secret-value-123';
     expect(redact('signature mismatch for cloud-secret-value-123')).not.toContain('cloud-secret-value-123');
     delete process.env.CLOUDINARY_API_SECRET;
+  });
+
+  it('students never receive administrator account IDs', async () => {
+    const adminId = String((await request(app).get('/api/auth/me').set(auth(admin))).body.data._id);
+    const paths = ['/api/news', '/api/reservations', '/api/visitors', '/api/complaints', '/api/payments', '/api/facilities'];
+    for (const p of paths) {
+      const res = await request(app).get(p).set(auth(student));
+      expect(res.status, p).toBe(200);
+      expect(JSON.stringify(res.body), p).not.toContain(adminId);
+    }
+    // Display names are kept where the app shows them ("Posted by ...").
+    const news = (await request(app).get('/api/news').set(auth(student))).body.data;
+    expect(news.find((n: { createdBy?: unknown }) => n.createdBy)?.createdBy).toEqual({ name: expect.any(String) });
+    // Administrators still get the full record.
+    expect(JSON.stringify((await request(app).get('/api/reservations').set(auth(admin))).body)).toContain(adminId);
+  });
+
+  it('refuses plain HTTP when HTTPS is required (except health checks and localhost)', async () => {
+    const { createApp } = await import('../src/app');
+    const strict = createApp({ requireHttps: true });
+    const plain = await request(strict).get('/api/auth/me').set('Host', 'api.example.com');
+    expect(plain.status).toBe(403);
+    expect(plain.body.message).toMatch(/https/i);
+    const viaProxy = await request(strict).get('/api/auth/me').set('Host', 'api.example.com').set('X-Forwarded-Proto', 'https');
+    expect(viaProxy.status).toBe(401); // reached the API (no token), not blocked
+    expect((await request(strict).get('/api/health').set('Host', 'api.example.com')).status).toBe(200);
+    expect((await request(strict).get('/api/auth/me').set('Host', 'localhost')).status).toBe(401);
+  });
+
+  it('CORS: no wildcard in production; only listed origins get access', async () => {
+    const { resolveCorsOrigins } = await import('../src/config/env');
+    expect(resolveCorsOrigins('production', '*')).toEqual([]);
+    expect(resolveCorsOrigins('production', undefined)).toEqual([]);
+    expect(resolveCorsOrigins('production', 'https://a.example, *')).toEqual(['https://a.example']);
+    expect(resolveCorsOrigins('development', undefined)).toBe('*');
+
+    const { createApp } = await import('../src/app');
+    const none = createApp({ corsOrigins: [] });
+    const blocked = await request(none).get('/api/health').set('Origin', 'https://evil.example');
+    expect(blocked.headers['access-control-allow-origin']).toBeUndefined();
+    const listed = createApp({ corsOrigins: ['https://app.example'] });
+    const okRes = await request(listed).get('/api/health').set('Origin', 'https://app.example');
+    expect(okRes.headers['access-control-allow-origin']).toBe('https://app.example');
+    const other = await request(listed).get('/api/health').set('Origin', 'https://evil.example');
+    expect(other.headers['access-control-allow-origin']).toBeUndefined();
   });
 
   it('health check never exposes configuration values', async () => {

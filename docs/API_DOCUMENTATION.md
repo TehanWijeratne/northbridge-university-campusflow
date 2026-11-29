@@ -29,7 +29,7 @@ Images: JPEG, PNG, WEBP or HEIC, ≤ 5 MB each.
 |---|---|---|---|
 | GET | `/health` | public | API and database status, storage mode |
 | **Auth** | | | |
-| POST | `/auth/register` | public | Create a **student** account → `{ token, user }` |
+| POST | `/auth/register` | public | Create a **student** account → `{ token, user }`. University email domains only; a taken email or student ID returns one generic `409` |
 | POST | `/auth/login` | public | Student or admin login → `{ token, user }` |
 | POST | `/auth/logout` | Signed in | Signs out: raises the account's token version, so this and every other existing token of the account is rejected with 401 |
 | GET | `/auth/me` | Signed in | Current user |

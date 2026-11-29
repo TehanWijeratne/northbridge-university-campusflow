@@ -90,7 +90,7 @@ More detail, including a request-flow diagram: [docs/PROJECT_ARCHITECTURE.md](do
 
 | | Student | Administrator |
 |---|---|---|
-| How the account is created | Self-registration in the app | `npm run create-admin` on the server only; there is no public admin sign-up |
+| How the account is created | Self-registration in the app with a university email | `npm run create-admin` on the server only; there is no public admin sign-up |
 | Own records (bookings, requests, visitors, payments) | Read and manage their own | Read and manage everyone's |
 | Facilities, staff, news | Read only | Full create, edit, delete |
 | Approvals, check-in, payment records, student accounts | No access | Full access |
@@ -203,7 +203,8 @@ Real values live only in git-ignored `.env` files locally, and in the Render das
 | `JWT_EXPIRES_IN` | No | Token lifetime, default `7d` |
 | `PORT` | No | Default `5000`. Render sets it automatically |
 | `NODE_ENV` | No | `development` or `production` |
-| `CORS_ORIGIN` | No | Allowed browser origins, comma-separated, or `*` |
+| `CORS_ORIGIN` | No | Allowed browser origins, comma-separated. `*` works in development only; production ignores it. The mobile app needs none |
+| `STUDENT_EMAIL_DOMAINS` | No | Email domains allowed to sign up as students, comma-separated. Default `student.northbridge.edu` |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | For hosted use | Image storage. Without them, images are saved to `backend/uploads` (development only) |
 | `PUBLIC_BASE_URL` | No | Base URL for locally stored images |
 | `DNS_SERVERS` | No | Comma-separated DNS servers for the `mongodb+srv` lookup, if your network's DNS refuses it |
@@ -305,7 +306,11 @@ Screenshots are from the web build at phone size (390×844) and desktop size (14
 - **Access control:** admin-only routes are enforced on the server, and students can only read or change their own records. Admin accounts can't be created through the API.
 - **Validation:** every request body is checked with Zod, and search input is escaped before being used in regular expressions.
 - **Uploads:** 5 MB maximum, image types only, at most 4 files per request. Locally stored files get their extension from the validated image type, and `/uploads` serves image files only, with `nosniff` and a sandboxing content-security policy.
-- **Rate limiting:** sign-in and registration are rate-limited. Helmet sets security headers, and CORS is configurable.
+- **Rate limiting:** sign-in and registration are rate-limited. Helmet sets security headers (including HSTS).
+- **Sign-up:** only university email domains can register. Sign-up and sign-in never reveal whether an email or student ID is already in use, and an unknown email takes as long to reject as a wrong password.
+- **Transport:** in production the API refuses plain-HTTP requests, and production app builds only accept an `https://` API address. CORS allows only the listed web origins (never `*` in production).
+- **Privacy:** students never receive administrators' account IDs; staff references are reduced to a display name.
+- **Tokens:** phones keep the sign-in token in the encrypted keychain/keystore; the web preview keeps it in `sessionStorage`, so it is cleared when the tab closes.
 - **Errors:** responses never include stack traces or internal details in production. Logs strip connection strings and known secret values.
 - **Secrets:** they stay in git-ignored `.env` files or the hosting dashboard, and the committed `.env.example` files contain placeholders only.
 

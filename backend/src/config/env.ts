@@ -34,12 +34,30 @@ export function resolveJwtSecret(environment: string, value: string | undefined)
   return value;
 }
 
+/** Comma-separated list -> trimmed, lower-cased, de-duplicated, empties dropped. */
+export function parseList(value: string | undefined): string[] {
+  return [...new Set((value ?? '').split(',').map((v) => v.trim().toLowerCase()).filter(Boolean))];
+}
+
+/**
+ * Browser origins allowed by CORS. The native app sends no Origin header, so CORS only matters for
+ * the web build. A wildcard is accepted in development only; in production '*' (or nothing) means
+ * "no cross-origin browser access", and explicit origins must be listed.
+ */
+export function resolveCorsOrigins(environment: string, value: string | undefined): string[] | '*' {
+  const list = parseList(value);
+  if (environment !== 'production') return list.length === 0 || list.includes('*') ? '*' : list;
+  return list.filter((o) => o !== '*');
+}
+
 export const env = {
   nodeEnv,
   isProd,
   isTest: nodeEnv === 'test',
   port: Number(process.env.PORT ?? 5000),
-  corsOrigin: process.env.CORS_ORIGIN ?? '*',
+  corsOrigins: resolveCorsOrigins(nodeEnv, process.env.CORS_ORIGIN),
+  /** Only these email domains may self-register as students. */
+  studentEmailDomains: parseList(process.env.STUDENT_EMAIL_DOMAINS ?? 'student.northbridge.edu'),
   mongoUri: process.env.MONGODB_URI ?? '',
   jwtSecret: resolveJwtSecret(nodeEnv, process.env.JWT_SECRET),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '7d',
@@ -61,6 +79,9 @@ export function checkProductionConfig(): string[] {
   const warnings: string[] = [];
   if (!env.isProd) return warnings;
   if (!env.mongoUri) throw new Error('MONGODB_URI is required in production (Render dashboard > your service > Environment).');
+  if (parseList(process.env.CORS_ORIGIN).includes('*')) {
+    warnings.push('CORS_ORIGIN=* is ignored in production. List the exact web origins that need access (the mobile app needs none).');
+  }
   if (!cloudinaryEnabled) {
     warnings.push('Cloudinary is not configured - uploaded images are stored on the server disk and LOST on every Render redeploy. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET.');
   }

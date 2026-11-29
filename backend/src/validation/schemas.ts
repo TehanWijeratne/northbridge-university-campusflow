@@ -3,6 +3,7 @@ import {
   COMPLAINT_CATEGORIES, COMPLAINT_PRIORITIES, COMPLAINT_STATUSES, COMPLAINT_TYPES, DEPARTMENTS,
   FACILITY_CATEGORIES, NEWS_CATEGORIES, NEWS_TYPES, PAYMENT_METHODS, PAYMENT_STATUSES, PAYMENT_TYPES, RESERVATION_STATUSES,
 } from '../config/constants';
+import { env } from '../config/env';
 import { boolish, isoDate, objectId, optionalEmpty, phone, stringList, time } from './helpers';
 
 // ---------- Auth ----------
@@ -13,9 +14,22 @@ const password = z
   .regex(/[A-Za-z]/, { error: 'Password must contain a letter' })
   .regex(/\d/, { error: 'Password must contain a number' });
 
+/** True when the address ends in one of the allowed domains (exact domain match, not a suffix trick). */
+export function hasAllowedDomain(email: string, domains: string[]): boolean {
+  const at = email.lastIndexOf('@');
+  return at > 0 && domains.includes(email.slice(at + 1).toLowerCase());
+}
+
 export const registerSchema = z.object({
   name: z.string().trim().min(2, { error: 'Enter your full name' }).max(80),
-  email: z.string().trim().toLowerCase().pipe(z.email({ error: 'Enter a valid email address' })),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .pipe(z.email({ error: 'Enter a valid email address' }))
+    .refine((e) => hasAllowedDomain(e, env.studentEmailDomains), {
+      error: () => `Use your university email (@${env.studentEmailDomains[0] ?? 'student.northbridge.edu'})`,
+    }),
   password,
   studentId: z
     .string()
