@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-58 -74 116 144" width="116" height="144">
+  <defs>
+    <clipPath id="shieldInnerClip">
+      <path d="M -48,-59 Q 0,-64 48,-59 L 48,4 C 48,34 20,48 0,58 C -20,48 -48,34 -48,4 Z" />
+    </clipPath>
+  </defs>
+      <path d="M -56,-66 Q 0,-72 56,-66 L 56,6 C 56,42 24,58 0,68 C -24,58 -56,42 -56,6 Z"
+            fill="#0F223D" stroke="#B89242" stroke-width="2.5" />
+      <g clip-path="url(#shieldInnerClip)">
+        <rect x="-52" y="-68" width="104" height="136" fill="#0F223D" />
+        <rect x="-52" y="-68" width="104" height="48" fill="#8A1C2A" />
+        <rect x="-52" y="-21" width="104" height="2.5" fill="#B89242" />
+        <path d="M -1.5,-32 C -9,-35 -17,-35 -23,-32 L -23,-49 C -17,-52 -9,-52 -1.5,-48 Z" fill="#FFFFFF" />
+        <path d="M 1.5,-32 C 9,-35 17,-35 23,-32 L 23,-49 C 17,-52 9,-52 1.5,-48 Z" fill="#FFFFFF" />
+        <path d="M -25,-30 Q -12,-34 0,-29 Q 12,-34 25,-30" fill="none" stroke="#B89242" stroke-width="1.8" />
+        <polygon points="-35,-47 -33.5,-42.5 -29,-41 -33.5,-39.5 -35,-35 -36.5,-39.5 -41,-41 -36.5,-42.5" fill="#B89242" />
+        <polygon points="35,-47 36.5,-42.5 41,-41 36.5,-39.5 35,-35 33.5,-39.5 29,-41 33.5,-42.5" fill="#B89242" />
+        <rect x="-52" y="-8" width="104" height="2" fill="#B89242" />
+        <path d="M -52,-5 L 52,-5 L 52,22
+                 L 41,22 L 41,14 A 9,9 0 0,0 23,14 L 23,22
+                 L 15,22 L 15,15 A 15,15 0 0,0 -15,15 L -15,22
+                 L -23,22 L -23,14 A 9,9 0 0,0 -41,14 L -41,22
+                 L -52,22 Z"
+              fill="#FFFFFF" />
+        <rect x="-52" y="24" width="104" height="2" fill="#B89242" />
+        <polygon points="0,31 2.4,38.6 10,41 2.4,43.4 0,51 -2.4,43.4 -10,41 -2.4,38.6" fill="#B89242" />
+      </g>
+      <path d="M -48,-59 Q 0,-64 48,-59 L 48,4 C 48,34 20,48 0,58 C -20,48 -48,34 -48,4 Z"
+            fill="none" stroke="#B89242" stroke-width="1.2" />
+</svg>

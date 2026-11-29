@@ -4,16 +4,19 @@ import { StyleSheet, Text, View } from 'react-native';
 import { toApiError } from '@/api/client';
 import { FACULTIES } from '@/api/types';
 import { AuthShell } from '@/components/AuthShell';
-import { AuthHero, AuthSwitch } from '@/components/AuthParts';
+import { AuthHero, AuthSwitch, authButtonStyle } from '@/components/AuthParts';
 import { SelectField, TextField } from '@/components/ui/forms';
 import { Banner, Button } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
 import { useFeedback } from '@/context/FeedbackContext';
 import { hasErrors, rules, validate } from '@/lib/validation';
-import { colors, fonts, spacing } from '@/theme';
+import { colors, fonts, spacing, university } from '@/theme';
 
-const EMPTY = { name: '', email: '', studentId: '', faculty: '', phone: '', password: '', confirm: '' };
+const U = 'university' as const;
+
+const EMPTY = { firstName: '', lastName: '', email: '', studentId: '', faculty: '', phone: '', password: '', confirm: '' };
 type Values = typeof EMPTY;
+type Errors = Partial<Record<keyof Values | 'name', string>>;
 
 /** 0-4 score: length, letters+numbers, mixed case, symbol. */
 function strength(pw: string) {
@@ -28,7 +31,7 @@ const STRENGTH = [
   { label: 'Too short', color: colors.danger },
   { label: 'Weak', color: colors.danger },
   { label: 'Fair', color: colors.warning },
-  { label: 'Good', color: colors.primary },
+  { label: 'Good', color: university.navy },
   { label: 'Strong', color: colors.success },
 ];
 
@@ -37,7 +40,7 @@ export default function Register() {
   const { signUp } = useAuth();
   const { toast } = useFeedback();
   const [values, setValues] = useState<Values>(EMPTY);
-  const [errors, setErrors] = useState<Partial<Record<keyof Values, string>>>({});
+  const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState('');
   const [loading, setLoading] = useState(false);
   const score = strength(values.password);
@@ -49,7 +52,8 @@ export default function Register() {
 
   const submit = async () => {
     const errs = validate(values, {
-      name: [rules.required('Full name'), rules.minLength(2, 'Full name')],
+      firstName: [rules.required('First name')],
+      lastName: [rules.required('Last name')],
       email: [rules.required('Email'), rules.email()],
       studentId: [rules.required('Student ID'), rules.studentId()],
       phone: [rules.phone(true)],
@@ -61,13 +65,16 @@ export default function Register() {
     if (hasErrors(errs)) return;
     setLoading(true);
     try {
-      const { confirm: _c, ...body } = values;
-      await signUp({ ...body, studentId: body.studentId.toUpperCase().trim(), email: body.email.trim() });
+      const { confirm: _c, firstName, lastName, ...body } = values;
+      const name = `${firstName.trim()} ${lastName.trim()}`;
+      await signUp({ ...body, name, studentId: body.studentId.toUpperCase().trim(), email: body.email.trim() });
       toast('Account created — welcome to CampusFlow!');
     } catch (e) {
       const err = toApiError(e);
       setFormError(err.message);
-      setErrors(err.fields as typeof errors);
+      // The API reports a problem with the combined name as "name"; show it under the first name.
+      const fields = err.fields as Errors;
+      setErrors(fields.name ? { ...fields, firstName: fields.name } : fields);
     } finally {
       setLoading(false);
     }
@@ -75,24 +82,38 @@ export default function Register() {
 
   return (
     <AuthShell>
-      <AuthHero title="Create your account" subtitle="Use your Northbridge student details" />
+      <AuthHero title="Sign up" subtitle="Create your CampusFlow student account" />
 
       {!!formError && <Banner tone="danger" icon="alert-circle" text={formError} />}
 
       <View style={styles.form}>
-        <TextField label="Full name" required placeholder="e.g. Peter Jackson" value={values.name} onChangeText={set('name')} error={errors.name} autoComplete="name" />
         <View style={styles.pair}>
-          <View style={{ flex: 1 }}>
-            <TextField label="Student ID" required placeholder="NBU240123" value={values.studentId} onChangeText={set('studentId')} error={errors.studentId} autoCapitalize="characters" />
+          <View style={styles.half}>
+            <TextField variant={U} label="First name" required placeholder="First name" value={values.firstName} onChangeText={set('firstName')} error={errors.firstName} autoComplete="given-name" textContentType="givenName" />
           </View>
-          <View style={{ flex: 1 }}>
-            <TextField label="Phone" placeholder="+1 555 010 0000" value={values.phone} onChangeText={set('phone')} error={errors.phone} keyboardType="phone-pad" />
+          <View style={styles.half}>
+            <TextField variant={U} label="Last name" required placeholder="Last name" value={values.lastName} onChangeText={set('lastName')} error={errors.lastName} autoComplete="family-name" textContentType="familyName" />
           </View>
         </View>
-        <SelectField label="Faculty" value={values.faculty} onChange={set('faculty')} options={FACULTIES} icon="school-outline" placeholder="Select your faculty" />
-        <TextField label="University email" required placeholder="name@student.northbridge.edu" value={values.email} onChangeText={set('email')} error={errors.email} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
+        <TextField variant={U} label="University email" required placeholder="name@student.northbridge.edu" value={values.email} onChangeText={set('email')} error={errors.email} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
+        <View style={styles.pair}>
+          <View style={styles.half}>
+            <TextField variant={U} label="Student ID" required placeholder="NBU240123" value={values.studentId} onChangeText={set('studentId')} error={errors.studentId} autoCapitalize="characters" />
+          </View>
+          <View style={styles.half}>
+            <TextField variant={U} label="Phone number" placeholder="+1" value={values.phone} onChangeText={set('phone')} error={errors.phone} keyboardType="phone-pad" autoComplete="tel" />
+          </View>
+        </View>
+        <SelectField variant={U} label="Faculty" value={values.faculty} onChange={set('faculty')} options={FACULTIES} icon="school-outline" placeholder="Select your faculty" />
         <View>
-          <TextField label="Password" required placeholder="At least 8 characters" value={values.password} onChangeText={set('password')} error={errors.password} secure autoComplete="new-password" />
+          <View style={styles.pair}>
+            <View style={styles.half}>
+              <TextField variant={U} label="Password" required placeholder="8+ characters" value={values.password} onChangeText={set('password')} error={errors.password} secure autoComplete="new-password" />
+            </View>
+            <View style={styles.half}>
+              <TextField variant={U} label="Confirm password" required placeholder="Re-enter" value={values.confirm} onChangeText={set('confirm')} error={errors.confirm} secure autoComplete="new-password" onSubmitEditing={submit} />
+            </View>
+          </View>
           {!!values.password && !errors.password && (
             <View style={styles.meterRow} accessibilityLabel={`Password strength: ${STRENGTH[score].label}`}>
               {[1, 2, 3, 4].map((i) => (
@@ -102,10 +123,9 @@ export default function Register() {
             </View>
           )}
         </View>
-        <TextField label="Confirm password" required placeholder="Re-enter password" value={values.confirm} onChangeText={set('confirm')} error={errors.confirm} secure autoComplete="new-password" onSubmitEditing={submit} />
       </View>
 
-      <Button title="Create account" onPress={submit} loading={loading} />
+      <Button title="Sign up" onPress={submit} loading={loading} style={authButtonStyle} />
       <View style={{ paddingBottom: spacing.lg }}>
         <AuthSwitch text="Already have an account?" action="Sign in" onPress={() => router.replace('/login')} />
       </View>
@@ -116,6 +136,7 @@ export default function Register() {
 const styles = StyleSheet.create({
   form: { gap: spacing.lg },
   pair: { flexDirection: 'row', gap: spacing.md },
+  half: { flex: 1, minWidth: 0 },
   meterRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
   meterBar: { flex: 1, height: 4, borderRadius: 2 },
   meterText: { fontFamily: fonts.medium, fontSize: 11, minWidth: 56, textAlign: 'right' },

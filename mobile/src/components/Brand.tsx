@@ -1,22 +1,36 @@
+import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, university } from '@/theme';
 
-/** Northbridge University crest-style monogram (pure RN views, no image asset needed). */
-export function Logo({ size = 56, inverted = false }: { size?: number; inverted?: boolean }) {
-  const fg = inverted ? colors.primary : '#FFFFFF';
-  const bg = inverted ? '#FFFFFF' : colors.primary;
+const CREST = require('../../assets/brand/crest.svg');
+
+/** The official full-colour Northbridge crest (shield is 116 x 144). */
+export function Crest({ height = 64 }: { height?: number }) {
   return (
-    <View
+    <Image
+      source={CREST}
+      style={{ height, width: height * (116 / 144) }}
+      contentFit="contain"
       accessibilityRole="image"
-      accessibilityLabel="Northbridge University logo"
-      style={[styles.crest, { width: size, height: size, borderRadius: size * 0.24, backgroundColor: bg, borderColor: inverted ? colors.primaryMuted : 'rgba(255,255,255,0.35)' }]}
-    >
-      <Text style={{ color: fg, fontFamily: fonts.bold, fontSize: size * 0.42, letterSpacing: -1, lineHeight: size * 0.5 }}>NB</Text>
-      <View style={{ width: size * 0.5, height: 1.5, backgroundColor: colors.accent, marginTop: size * 0.02 }} />
-      {/* The word mark is unreadable (and overflows) on small crests, so only show it from 50px up */}
-      {size >= 50 && (
-        <Text style={{ color: fg, fontFamily: fonts.semibold, fontSize: size * 0.1, letterSpacing: 1, marginTop: size * 0.03 }} numberOfLines={1}>UNIVERSITY</Text>
-      )}
+      accessibilityLabel="Northbridge University crest"
+    />
+  );
+}
+
+/** App-icon style tile: the crest on a navy rounded square with a gold keyline. */
+export function CrestTile({ size = 72 }: { size?: number }) {
+  return (
+    <View style={[styles.tile, { width: size, height: size, borderRadius: size * 0.26 }]}>
+      <Crest height={size * 0.72} />
+    </View>
+  );
+}
+
+/** Northbridge University logo: the crest tile. `inverted` adds a light keyline for dark/photo backgrounds. */
+export function Logo({ size = 56, inverted = false }: { size?: number; inverted?: boolean }) {
+  return (
+    <View style={inverted ? { borderRadius: size * 0.3, padding: 2, backgroundColor: 'rgba(255,255,255,0.18)' } : undefined}>
+      <CrestTile size={size} />
     </View>
   );
 }
@@ -24,8 +38,8 @@ export function Logo({ size = 56, inverted = false }: { size?: number; inverted?
 export function Wordmark({ light = false }: { light?: boolean }) {
   return (
     <View>
-      <Text style={{ fontFamily: fonts.bold, fontSize: 22, color: light ? '#fff' : colors.text, letterSpacing: -0.3 }}>
-        Campus<Text style={{ color: light ? colors.accent : colors.primary }}>Flow</Text>
+      <Text style={{ fontFamily: fonts.bold, fontSize: 22, color: light ? '#fff' : colors.primary, letterSpacing: -0.3 }}>
+        Campus<Text style={{ color: light ? colors.accent : colors.crimson }}>Flow</Text>
       </Text>
       <Text style={{ fontFamily: fonts.medium, fontSize: 11, color: light ? 'rgba(255,255,255,0.8)' : colors.textSecondary, letterSpacing: 0.4 }}>
         by Northbridge University
@@ -35,5 +49,9 @@ export function Wordmark({ light = false }: { light?: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  crest: { alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
+  tile: {
+    alignItems: 'center', justifyContent: 'center', backgroundColor: university.navy,
+    borderWidth: 1, borderColor: 'rgba(184,146,66,0.55)',
+    shadowColor: university.navy, shadowOpacity: 0.28, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 6,
+  },
 });

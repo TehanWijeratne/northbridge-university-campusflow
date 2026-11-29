@@ -68,7 +68,7 @@ export default function AdminDashboard() {
             )}
           </View>
 
-          {/* Campus money (lime highlight for the overdue figure) */}
+          {/* Campus money (gold highlight for the overdue figure) */}
           <LinearGradient colors={gradients.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
             <View style={styles.heroCircle} />
             <Text style={styles.heroLabel}>Fees collected</Text>

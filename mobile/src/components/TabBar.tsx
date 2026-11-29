@@ -4,8 +4,8 @@ import { colors, fonts } from '@/theme';
 import type { IconName } from './ui/primitives';
 
 /**
- * White bottom bar: the active tab gets a soft blue indicator behind a filled blue icon and a
- * blue label; inactive tabs are outlined icons in secondary text colour.
+ * White bottom bar: the active tab gets a soft navy indicator behind a filled navy icon and a
+ * navy label; inactive tabs are outlined icons in secondary text colour.
  * Implemented with the standard Tabs options so navigation behaviour stays native.
  */
 export function tabIcon(icon: IconName, activeIcon: IconName) {

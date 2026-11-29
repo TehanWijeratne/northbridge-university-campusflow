@@ -8,15 +8,18 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { LocalImage } from '@/api/client';
 import { addDays, dayShort, formatDate, formatTime, fromISODate, hhmm, minutes, monthShort, toISODate } from '@/lib/format';
-import { colors, fonts, radius, shadow, spacing, type } from '@/theme';
+import { colors, fonts, radius, shadow, spacing, type, university } from '@/theme';
 import { Button, Chip, type IconName } from './primitives';
 
+/** 'university' = the filled, navy-accented look used on the sign-in / sign-up screens. */
+export type FieldVariant = 'default' | 'university';
+
 // ---------- Field wrapper ----------
-function Field({ label, error, hint, children, required }: { label?: string; error?: string; hint?: string; children: ReactNode; required?: boolean }) {
+function Field({ label, error, hint, children, required, variant = 'default' }: { label?: string; error?: string; hint?: string; children: ReactNode; required?: boolean; variant?: FieldVariant }) {
   return (
     <View>
       {!!label && (
-        <Text style={[type.label, { marginBottom: 6 }]}>
+        <Text style={[type.label, { marginBottom: 6 }, variant === 'university' && styles.uniLabel]}>
           {label}
           {required && <Text style={{ color: colors.danger }}> *</Text>}
         </Text>
@@ -35,15 +38,16 @@ function Field({ label, error, hint, children, required }: { label?: string; err
 }
 
 // ---------- Text input ----------
-export function TextField({ label, error, hint, icon, required, secure, multiline, style, ...props }: TextInputProps & {
-  label?: string; error?: string; hint?: string; icon?: IconName; required?: boolean; secure?: boolean;
+export function TextField({ label, error, hint, icon, required, secure, multiline, style, variant = 'default', ...props }: TextInputProps & {
+  label?: string; error?: string; hint?: string; icon?: IconName; required?: boolean; secure?: boolean; variant?: FieldVariant;
 }) {
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
+  const uni = variant === 'university';
   return (
-    <Field label={label} error={error} hint={hint} required={required}>
-      <View style={[styles.input, multiline && { minHeight: 110, alignItems: 'flex-start', paddingVertical: 12 }, focused && styles.inputFocused, !!error && styles.inputError]}>
-        {icon && <Ionicons name={icon} size={18} color={focused ? colors.primary : colors.textMuted} style={multiline ? { marginTop: 2 } : undefined} />}
+    <Field label={label} error={error} hint={hint} required={required} variant={variant}>
+      <View style={[styles.input, uni && styles.uniInput, multiline && { minHeight: 110, alignItems: 'flex-start', paddingVertical: 12 }, focused && (uni ? styles.uniFocused : styles.inputFocused), !!error && styles.inputError]}>
+        {icon && <Ionicons name={icon} size={18} color={focused ? (uni ? university.navy : colors.primary) : colors.textMuted} style={multiline ? { marginTop: 2 } : undefined} />}
         <TextInput
           placeholderTextColor={colors.textMuted}
           {...props}
@@ -85,9 +89,9 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
 }
 
 // ---------- Trigger that looks like an input ----------
-function PickerTrigger({ icon, text, placeholder, onPress, error }: { icon: IconName; text?: string; placeholder: string; onPress: () => void; error?: string }) {
+function PickerTrigger({ icon, text, placeholder, onPress, error, variant = 'default' }: { icon: IconName; text?: string; placeholder: string; onPress: () => void; error?: string; variant?: FieldVariant }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={[styles.input, !!error && styles.inputError]}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={[styles.input, variant === 'university' && styles.uniInput, !!error && styles.inputError]}>
       <Ionicons name={icon} size={18} color={colors.textMuted} />
       <Text style={[styles.inputText, !text && { color: colors.textMuted }]} numberOfLines={1}>{text || placeholder}</Text>
       <Ionicons name="chevron-down" size={18} color={colors.textMuted} />
@@ -98,9 +102,9 @@ function PickerTrigger({ icon, text, placeholder, onPress, error }: { icon: Icon
 // ---------- Select ----------
 export interface Option { value: string; label: string; subtitle?: string }
 
-export function SelectField({ label, value, options, onChange, placeholder = 'Select…', error, required, icon = 'list-outline', searchable, hint }: {
+export function SelectField({ label, value, options, onChange, placeholder = 'Select…', error, required, icon = 'list-outline', searchable, hint, variant = 'default' }: {
   label?: string; value: string; options: (Option | string)[]; onChange: (v: string) => void; placeholder?: string; error?: string;
-  required?: boolean; icon?: IconName; searchable?: boolean; hint?: string;
+  required?: boolean; icon?: IconName; searchable?: boolean; hint?: string; variant?: FieldVariant;
 }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
@@ -108,8 +112,8 @@ export function SelectField({ label, value, options, onChange, placeholder = 'Se
   const filtered = q ? opts.filter((o) => `${o.label} ${o.subtitle ?? ''}`.toLowerCase().includes(q.toLowerCase())) : opts;
   const current = opts.find((o) => o.value === value);
   return (
-    <Field label={label} error={error} required={required} hint={hint}>
-      <PickerTrigger icon={icon} text={current?.label} placeholder={placeholder} onPress={() => setOpen(true)} error={error} />
+    <Field label={label} error={error} required={required} hint={hint} variant={variant}>
+      <PickerTrigger icon={icon} text={current?.label} placeholder={placeholder} onPress={() => setOpen(true)} error={error} variant={variant} />
       <Sheet visible={open} onClose={() => setOpen(false)} title={label ?? 'Select'}>
         {searchable && (
           <View style={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.sm }}>
@@ -416,9 +420,12 @@ const styles = StyleSheet.create({
     minHeight: 52, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface,
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: 14,
   },
-  inputFocused: { borderColor: colors.primary, backgroundColor: colors.surface, boxShadow: '0 0 0 3px rgba(37,99,235,0.12)' },
+  inputFocused: { borderColor: colors.primary, backgroundColor: colors.surface, boxShadow: '0 0 0 3px rgba(15,34,61,0.12)' },
   inputError: { borderColor: colors.danger },
-  inputText: { flex: 1, fontFamily: fonts.regular, fontSize: 14, color: colors.text, paddingVertical: 10 },
+  uniLabel: { color: university.navy, fontFamily: fonts.medium },
+  uniInput: { minHeight: 50, borderRadius: 12, backgroundColor: university.field, borderColor: university.fieldBorder },
+  uniFocused: { borderColor: university.navy, backgroundColor: colors.surface, boxShadow: '0 0 0 3px rgba(15,34,61,0.10)' },
+  inputText: { flex: 1, minWidth: 0, fontFamily: fonts.regular, fontSize: 14, color: colors.text, paddingVertical: 10 },
   errorRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 5 },
   errorText: { fontFamily: fonts.medium, fontSize: 12, color: colors.danger, flex: 1 },
   backdrop: { flex: 1, backgroundColor: colors.overlay },

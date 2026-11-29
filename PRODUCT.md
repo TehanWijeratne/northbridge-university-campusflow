@@ -39,7 +39,8 @@ CampusFlow puts campus services in one app, so students don't chase offices and 
 ## Brand Commitments
 
 - Name: **CampusFlow by Northbridge University**.
-- Confirmed: keep the current identity, which is blue and white with a lime highlight used sparingly. This work refines it; it does not replace it (2026-11-27). The current tokens live in `mobile/src/theme/index.ts` and `docs/DESIGN_SYSTEM.md`.
+- Confirmed: keep the current identity, which is blue and white with a lime highlight used sparingly. This work refines it; it does not replace it (2026-11-27).
+- Superseded on 2026-11-30: the whole app now uses the Northbridge University identity from the official logo board (navy, crimson, gold, slate, and the crest), at the user's request. The current tokens live in `mobile/src/theme/index.ts` and `docs/DESIGN_SYSTEM.md`.
 
 ## Evidence on Hand
 
@@ -57,4 +58,4 @@ CampusFlow puts campus services in one app, so students don't chase offices and 
 
 ## Accessibility & Inclusion
 
-No formal standard has been set. Working floor: readable contrast (lime is a fill behind dark text, never text on white), touch targets of at least 44 pt, and status never conveyed by colour alone.
+No formal standard has been set. Working floor: readable contrast (gold is a fill behind navy text, never text on white), touch targets of at least 44 pt, and status never conveyed by colour alone.

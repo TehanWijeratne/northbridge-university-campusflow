@@ -2,27 +2,31 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BRAND } from '@/config';
 import { useResponsive } from '@/lib/layout';
-import { colors, fonts, radius, shadow, spacing, type } from '@/theme';
-import { Logo, Wordmark } from './Brand';
-import { Header, Screen } from './ui/Screen';
+import { colors, fonts, radius, shadow, spacing, type, university } from '@/theme';
+import { CrestTile, Wordmark } from './Brand';
+import { Screen } from './ui/Screen';
 
 /**
  * Layout for the signed-out screens.
- *  - Phones: a single white column (unchanged mobile design).
- *  - Tablet / desktop: split view - the form on the left, a blue showcase panel on the right.
+ *  - Phones: a single column on a soft navy-to-parchment wash, round back button top-left.
+ *  - Tablet / desktop: split view - the form on the left, a navy showcase panel on the right.
  */
 export function AuthShell({ children, back = true }: { children: ReactNode; back?: boolean }) {
   const { wide, desktop } = useResponsive();
 
   if (!wide) {
     return (
-      <Screen bg={colors.surface} header={back ? <Header title="" /> : undefined} contentStyle={styles.phoneContent}>
-        {children}
-      </Screen>
+      <View style={styles.phoneRoot}>
+        <LinearGradient colors={university.wash} locations={[0, 0.24, 0.48]} style={StyleSheet.absoluteFill} />
+        <Screen bg="transparent" header={back ? <BackButton /> : undefined} contentStyle={[styles.phoneContent, !back && { paddingTop: spacing.xxxl }]}>
+          {children}
+        </Screen>
+      </View>
     );
   }
 
@@ -31,7 +35,7 @@ export function AuthShell({ children, back = true }: { children: ReactNode; back
       <View style={styles.frame}>
         <View style={styles.left}>
           <View style={styles.leftTop}>
-            <Logo size={38} />
+            <CrestTile size={42} />
             <Wordmark />
           </View>
           <ScrollView contentContainerStyle={styles.leftScroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
@@ -52,12 +56,29 @@ const HIGHLIGHTS = [
   { icon: 'id-card', label: 'Visitors' },
 ] as const;
 
-/** Right-hand marketing panel: campus photo under a blue wash, headline and an illustrative app preview. */
+function BackButton() {
+  const router = useRouter();
+  return (
+    <View style={styles.backRow}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Go back"
+        hitSlop={8}
+        onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+        style={({ pressed }) => [styles.backBtn, pressed && { opacity: 0.7 }]}
+      >
+        <Ionicons name="chevron-back" size={20} color={university.navy} />
+      </Pressable>
+    </View>
+  );
+}
+
+/** Right-hand marketing panel: campus photo under a navy wash, headline and an illustrative app preview. */
 function ShowcasePanel({ compact = false }: { compact?: boolean }) {
   return (
     <View style={[styles.right, compact && { flex: 0.9 }]}>
       <Image source={{ uri: BRAND.campusImage }} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} accessibilityLabel="Northbridge University campus" />
-      <LinearGradient colors={['rgba(37,99,235,0.96)', 'rgba(37,99,235,0.86)', 'rgba(30,58,138,0.55)']} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['rgba(15,34,61,0.97)', 'rgba(15,34,61,0.88)', 'rgba(138,28,42,0.55)']} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
 
       <View style={styles.rightInner}>
         <View style={{ gap: spacing.sm }}>
@@ -70,7 +91,7 @@ function ShowcasePanel({ compact = false }: { compact?: boolean }) {
         <View style={styles.strip}>
           {HIGHLIGHTS.map((h) => (
             <View key={h.label} style={styles.stripItem}>
-              <View style={styles.stripIcon}><Ionicons name={h.icon} size={16} color={colors.primary} /></View>
+              <View style={styles.stripIcon}><Ionicons name={h.icon} size={16} color={university.navy} /></View>
               <Text style={styles.stripText}>{h.label}</Text>
             </View>
           ))}
@@ -114,6 +135,12 @@ function PreviewCard() {
 }
 
 const styles = StyleSheet.create({
+  phoneRoot: { flex: 1, backgroundColor: colors.surface },
+  backRow: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm, height: 56, justifyContent: 'center' },
+  backBtn: {
+    width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: colors.surface, borderWidth: 1, borderColor: university.fieldBorder,
+  },
   phoneContent: { paddingTop: 0, paddingHorizontal: spacing.xxl, gap: spacing.xl, flexGrow: 1 },
   page: { flex: 1, backgroundColor: colors.background },
   frame: { flex: 1, flexDirection: 'row', margin: spacing.lg, backgroundColor: colors.surface, borderRadius: 28, overflow: 'hidden', ...shadow.card },
@@ -122,7 +149,7 @@ const styles = StyleSheet.create({
   leftScroll: { flexGrow: 1, justifyContent: 'center', paddingVertical: spacing.xxl },
   formCol: { width: '100%', maxWidth: 420, alignSelf: 'center', gap: spacing.xl },
   legal: { ...type.caption, textAlign: 'center' },
-  right: { flex: 1.05, margin: spacing.md, borderRadius: 22, overflow: 'hidden', backgroundColor: colors.primary },
+  right: { flex: 1.05, margin: spacing.md, borderRadius: 22, overflow: 'hidden', backgroundColor: university.navy },
   rightInner: { flex: 1, padding: 44, justifyContent: 'space-between', gap: spacing.xxl },
   headline: { fontFamily: fonts.bold, fontSize: 38, lineHeight: 46, color: '#fff', letterSpacing: -0.5 },
   sub: { fontFamily: fonts.regular, fontSize: 17, lineHeight: 26, color: 'rgba(255,255,255,0.88)', maxWidth: 460 },
@@ -143,6 +170,6 @@ const styles = StyleSheet.create({
   previewStatNum: { fontFamily: fonts.bold, fontSize: 18, color: colors.primary },
   strip: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, backgroundColor: 'rgba(255,255,255,0.94)', borderRadius: radius.lg, padding: spacing.md, justifyContent: 'space-around' },
   stripItem: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: spacing.sm, paddingVertical: 4 },
-  stripIcon: { width: 28, height: 28, borderRadius: 8, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  stripIcon: { width: 28, height: 28, borderRadius: 8, backgroundColor: '#E6EBF3', alignItems: 'center', justifyContent: 'center' },
   stripText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.text },
 });

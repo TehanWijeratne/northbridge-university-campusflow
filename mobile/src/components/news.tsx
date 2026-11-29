@@ -9,7 +9,7 @@ import { Badge } from './ui/primitives';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** Post photo, or a blue gradient with a newspaper/calendar icon when none was uploaded. */
+/** Post photo, or a navy gradient with a newspaper/calendar icon when none was uploaded. */
 export function NewsImage({ item, style }: { item: Pick<NewsItem, 'image' | 'type' | 'title'>; style?: object }) {
   if (item.image?.url) {
     return <Image source={{ uri: item.image.url }} style={[{ backgroundColor: colors.primarySoft }, style]} contentFit="cover" transition={200} accessibilityLabel={item.title} />;

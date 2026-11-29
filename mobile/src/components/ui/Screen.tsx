@@ -7,7 +7,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, fonts, spacing, type } from '@/theme';
 
-/** Page wrapper: safe area, light blue-white background, optional scroll + pull-to-refresh, keyboard handling. */
+/** Page wrapper: safe area, light grey-white background, optional scroll + pull-to-refresh, keyboard handling. */
 export function Screen({
   children, scroll = true, refreshing, onRefresh, contentStyle, header, footer, edges = ['top'], bg,
 }: {
@@ -69,7 +69,7 @@ export function Header({ title, subtitle, right, back = true, onBack }: { title:
   );
 }
 
-/** The one "create" action for a list header: a compact blue pill with a plus and a short verb. */
+/** The one "create" action for a list header: a compact navy pill with a plus and a short verb. */
 export function HeaderAdd({ label = 'New', onPress, accessibilityLabel }: { label?: string; onPress: () => void; accessibilityLabel?: string }) {
   return (
     <Pressable

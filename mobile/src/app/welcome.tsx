@@ -6,7 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthShell } from '@/components/AuthShell';
-import { Logo, Wordmark } from '@/components/Brand';
+import { Logo } from '@/components/Brand';
 import { Button } from '@/components/ui/primitives';
 import { BRAND } from '@/config';
 import { useResponsive } from '@/lib/layout';
@@ -50,36 +50,28 @@ export default function Welcome() {
     );
   }
 
+  // Phone: one photo, one message, one button. Sign-up is linked from the sign-in screen.
   return (
-    <View style={{ flex: 1, backgroundColor: '#0F235F' }}>
+    <View style={styles.root}>
       <StatusBar style="light" />
-      <Image source={{ uri: BRAND.campusImage }} style={StyleSheet.absoluteFill} contentFit="cover" transition={400} accessibilityLabel="Northbridge University campus" />
-      <LinearGradient colors={['rgba(15,35,95,0.30)', 'rgba(15,35,95,0.82)', '#0F235F']} locations={[0, 0.45, 0.75]} style={StyleSheet.absoluteFill} />
+      <Image source={{ uri: BRAND.campusImage }} style={styles.photo} contentFit="cover" transition={400} accessibilityLabel="Northbridge University campus" />
+      <LinearGradient
+        colors={['rgba(15,34,61,0.92)', 'rgba(15,34,61,0.55)', 'rgba(15,34,61,0.6)', colors.primary]}
+        locations={[0, 0.35, 0.7, 1]}
+        style={styles.photo}
+      />
       <SafeAreaView style={styles.safe}>
-        <View style={styles.top}>
-          <Logo size={54} inverted />
-          <View>
-            <Text style={styles.uni}>{BRAND.university.toUpperCase()}</Text>
-            <Text style={styles.campus}>{BRAND.campus}</Text>
-          </View>
+        <View style={styles.brand}>
+          <Logo size={52} />
+          <Text style={styles.brandName}>
+            Campus<Text style={{ color: colors.accent }}>Flow</Text>
+          </Text>
         </View>
 
-        <View style={{ gap: spacing.xl }}>
-          <Wordmark light />
-          <Text style={styles.headline}>Every campus service,{'\n'}one tap away.</Text>
-          <View style={{ gap: spacing.md }}>
-            {FEATURES.map((f) => (
-              <View key={f.text} style={styles.feature}>
-                <View style={styles.featureIcon}><Ionicons name={f.icon} size={17} color="#fff" /></View>
-                <Text style={styles.featureText}>{f.text}</Text>
-              </View>
-            ))}
-          </View>
-          <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
-            <Button title="Sign in" onPress={() => router.push('/login')} variant="accent" icon="log-in-outline" />
-            <Button title="Create a student account" onPress={() => router.push('/register')} variant="outline" tint="#FFFFFF" style={styles.ghostBtn} />
-          </View>
-          <Text style={styles.footnote}>Staff & administrators sign in with their university account.</Text>
+        <View style={styles.bottom}>
+          <Text style={styles.headline}>Your campus,{'\n'}in one place</Text>
+          <Text style={styles.sub}>Book spaces, report issues, pay fees and welcome visitors at {BRAND.university}.</Text>
+          <Button title="Get started" onPress={() => router.push('/login')} variant="accent" icon="school-outline" style={styles.cta} />
         </View>
       </SafeAreaView>
     </View>
@@ -88,14 +80,16 @@ export default function Welcome() {
 
 const styles = StyleSheet.create({
   eyebrow: { fontFamily: fonts.semibold, fontSize: 12, letterSpacing: 1.2, color: colors.primary },
-  safe: { flex: 1, justifyContent: 'space-between', padding: spacing.xxl },
-  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  uni: { color: '#fff', fontFamily: fonts.bold, fontSize: 13, letterSpacing: 1.2 },
-  campus: { color: 'rgba(255,255,255,0.8)', fontFamily: fonts.regular, fontSize: 12 },
-  headline: { ...type.display, color: '#fff', fontSize: 30, lineHeight: 38 },
   feature: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  featureIcon: { width: 32, height: 32, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' },
-  featureText: { color: 'rgba(255,255,255,0.92)', fontFamily: fonts.regular, fontSize: 14 },
-  ghostBtn: { backgroundColor: 'rgba(255,255,255,0.08)', borderColor: 'rgba(255,255,255,0.4)' },
-  footnote: { color: 'rgba(255,255,255,0.6)', fontFamily: fonts.regular, fontSize: 12, textAlign: 'center' },
+  featureIcon: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  featureText: { fontFamily: fonts.regular, fontSize: 14 },
+  root: { flex: 1, backgroundColor: colors.primary },
+  photo: { position: 'absolute', top: 0, left: 0, right: 0, height: '78%' },
+  safe: { flex: 1, justifyContent: 'space-between', paddingHorizontal: spacing.xxl, paddingBottom: spacing.xxl },
+  brand: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.xl },
+  brandName: { fontFamily: fonts.semibold, fontSize: 20, color: '#fff', letterSpacing: -0.2 },
+  bottom: { alignItems: 'center', gap: spacing.md },
+  headline: { fontFamily: fonts.bold, fontSize: 28, lineHeight: 36, color: '#fff', textAlign: 'center', letterSpacing: -0.4 },
+  sub: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, color: 'rgba(255,255,255,0.75)', textAlign: 'center', maxWidth: 300 },
+  cta: { alignSelf: 'stretch', marginTop: spacing.lg },
 });

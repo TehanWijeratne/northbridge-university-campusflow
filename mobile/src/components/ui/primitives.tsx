@@ -136,7 +136,7 @@ export function ChipRow<T extends string>({ options, value, onChange, allLabel =
   );
 }
 
-// ---------- Segmented control: the selected segment is a raised white tab with blue text ----------
+// ---------- Segmented control: the selected segment is a raised white tab with navy text ----------
 export function Segmented<T extends string>({ options, value, onChange, style }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; style?: StyleProp<ViewStyle> }) {
   return (
     <View style={[styles.segment, style]} accessibilityRole="tablist">
@@ -155,7 +155,7 @@ export function Segmented<T extends string>({ options, value, onChange, style }:
 // ---------- Avatar ----------
 export function Avatar({ name, uri, size = 44, style }: { name: string; uri?: string | null; size?: number; style?: StyleProp<ViewStyle> }) {
   // Every fill keeps white initials readable (>= 4.5:1).
-  const palette = [colors.primary, colors.info, colors.success, colors.warning, '#BE185D', colors.primaryDark];
+  const palette = [colors.primary, colors.crimson, colors.info, colors.success, colors.warning, colors.accentInk];
   const bg = palette[name.split('').reduce((a, c) => a + c.charCodeAt(0), 0) % palette.length];
   return (
     <View style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }, style]}>

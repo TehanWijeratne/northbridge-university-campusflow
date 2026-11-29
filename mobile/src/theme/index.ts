@@ -1,29 +1,34 @@
+import { Platform } from 'react-native';
+
 /**
  * CampusFlow design tokens - see DESIGN_SYSTEM.md.
- * Clean blue & white palette. Blue marks everything interactive and selected.
- * Lime is a highlight only: the one call to action on a blue surface, "today" markers,
- * event date tiles and new-item counts. Never a selected state, never text on white.
+ * Northbridge University identity: Midnight Navy marks everything interactive and selected,
+ * Scholarly Gold is the highlight (the one call to action on a navy surface, "today" markers,
+ * event date tiles, new-item counts) and Heritage Crimson is the brand accent for links on the auth screens.
+ * Gold is a fill with navy text or a keyline, never text on white (it fails contrast).
  */
 export const colors = {
-  primary: '#2563EB',
-  primaryDark: '#1E3A8A',
-  primaryLight: '#3B82F6',
-  primarySoft: '#EAF1FE',
-  primaryMuted: '#C7D8FB',
-  /** Lime highlight - use as a fill with dark text, never as text on white. */
-  accent: '#C6F135',
-  accentSoft: '#F2FBD5',
-  /** Readable (AA) text/icon colour that pairs with the lime highlight. */
-  accentInk: '#4D7C0F',
-  onAccent: '#0F172A',
+  primary: '#0F223D',
+  primaryDark: '#091629',
+  primaryLight: '#1B3459',
+  primarySoft: '#E8ECF3',
+  primaryMuted: '#C5CEDC',
+  /** Scholarly Gold highlight - use as a fill with navy text (5.5:1), never as text on white. */
+  accent: '#B89242',
+  accentSoft: '#F6EFDD',
+  /** Readable (AA) text/icon colour that pairs with the gold highlight. */
+  accentInk: '#7A5A14',
+  onAccent: '#0F223D',
+  /** Heritage Crimson - brand accent. */
+  crimson: '#8A1C2A',
 
-  background: '#F5F8FD',
+  background: '#F5F6F8',
   surface: '#FFFFFF',
-  surfaceAlt: '#F8FAFD',
-  border: '#E2E8F0',
-  divider: '#EEF2F7',
+  surfaceAlt: '#F8F9FB',
+  border: '#E2E6EC',
+  divider: '#EEF0F4',
 
-  text: '#0F172A',
+  text: '#111827',
   textSecondary: '#475569',
   /** Helper text, timestamps, placeholders: still >= 4.5:1 on white, background and soft fills. */
   textMuted: '#5F6E84',
@@ -44,13 +49,30 @@ export const colors = {
   neutral: '#475569',
   neutralSoft: '#EEF1F5',
 
-  overlay: 'rgba(15, 23, 42, 0.45)',
+  overlay: 'rgba(15, 34, 61, 0.5)',
+} as const;
+
+/**
+ * Northbridge University identity palette (from the official logo board).
+ * The main tokens above are built from it; these extra values are used on the signed-out screens.
+ */
+export const university = {
+  navy: '#0F223D',
+  navyLight: '#1B3459',
+  crimson: '#8A1C2A',
+  gold: '#B89242',
+  slate: '#5A6470',
+  /** Soft wash at the top of the auth screens. */
+  wash: ['#E6EBF3', '#F3F1EA', '#FFFFFF'] as const,
+  field: '#F5F6F8',
+  fieldBorder: '#E6E9EE',
+  serif: Platform.select({ ios: 'Georgia', android: 'serif', default: "Georgia, 'Times New Roman', serif" }),
 } as const;
 
 export const gradients = {
-  primary: ['#3B82F6', '#2563EB', '#1D4ED8'] as const,
-  welcome: ['#3B82F6', '#1D4ED8'] as const,
-  accent: ['#DDF98A', '#C6F135'] as const,
+  primary: ['#1B3459', '#0F223D', '#091629'] as const,
+  welcome: ['#1B3459', '#0F223D'] as const,
+  accent: ['#D4B26A', '#B89242'] as const,
 };
 
 export const fonts = {
@@ -78,14 +100,14 @@ export const radius = { sm: 8, md: 12, lg: 16, xl: 20, pill: 999 } as const;
 
 export const shadow = {
   card: {
-    shadowColor: '#1E3A8A',
+    shadowColor: '#0F223D',
     shadowOpacity: 0.07,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 4 },
     elevation: 2,
   },
   raised: {
-    shadowColor: '#1E3A8A',
+    shadowColor: '#0F223D',
     shadowOpacity: 0.18,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 8 },
