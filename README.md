@@ -45,7 +45,7 @@ The main objectives were a clear separation between a typed REST API and a mobil
 
 | Module | Students | Administrators |
 |---|---|---|
-| **Accounts** | Onboarding, registration with a password-strength meter, sign-in with "Remember me", profile and photo, change password | Same profile tools. Admin accounts are created only with a server script |
+| **Accounts** | Onboarding, university-email registration (first and last name, faculty) with a password-strength meter, sign-in with "Remember me", profile and photo, change password | Same profile tools. Admin accounts are created only with a server script |
 | **1. Facilities** | Browse, search, filter by category or availability, view details and booked times | Create, edit and delete facilities with photo, hours, capacity, hourly rate and availability |
 | **2. Reservations** | Pick a day and a free time slot, request a booking, edit or cancel it while pending, see history and status | Approve or reject (with a reason) from the queue or the detail screen; mark completed; delete |
 | **3. Staff** | Directory with search and department filter | Add, edit and remove staff, with photos |
@@ -289,15 +289,21 @@ The API is set up for **Render** using [`render.yaml`](render.yaml): Node 22, `b
 
 ## Screenshots
 
-| Welcome | Onboarding | Sign in | Facility |
-|---|---|---|---|
-| ![Welcome](docs/screenshots/welcome.png) | ![Onboarding](docs/screenshots/onboarding.png) | ![Sign in](docs/screenshots/login.png) | ![Facility](docs/screenshots/facility-detail.png) |
+The app uses the Northbridge University identity throughout: Midnight Navy, Scholarly Gold and Heritage Crimson, with the official crest. The design tokens are in [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
 
-| Payments | Maintenance request | Desktop sign-in | Desktop home |
+| Welcome | Onboarding | Sign in | Sign up |
 |---|---|---|---|
-| ![Payments](docs/screenshots/payments.png) | ![Maintenance request](docs/screenshots/request-detail.png) | ![Desktop sign-in](docs/screenshots/desktop-login.png) | ![Desktop home](docs/screenshots/desktop-home.png) |
+| ![Welcome](docs/screenshots/welcome.png) | ![Onboarding](docs/screenshots/onboarding.png) | ![Sign in](docs/screenshots/login.png) | ![Sign up](docs/screenshots/register.png) |
 
-Screenshots are from the web build at phone size (390×844) and desktop size (1440×900), using the fictional sample data.
+| Facility | Payments | Maintenance request | Admin home |
+|---|---|---|---|
+| ![Facility](docs/screenshots/facility-detail.png) | ![Payments](docs/screenshots/payments.png) | ![Maintenance request](docs/screenshots/request-detail.png) | ![Admin home](docs/screenshots/admin-dashboard.png) |
+
+| Desktop sign-in | Desktop home | Desktop admin console |
+|---|---|---|
+| ![Desktop sign-in](docs/screenshots/desktop-login.png) | ![Desktop home](docs/screenshots/desktop-home.png) | ![Desktop admin console](docs/screenshots/desktop-admin.png) |
+
+Screenshots are from the web build at phone size (390×844) and desktop size (1440×900), using the fictional sample data (`npm run dev:memory`).
 
 ## Security
 
