@@ -39,7 +39,12 @@ Campus services are usually spread across offices, email threads and paper forms
 - **Students** can see what's free and book it, keep track of fees, report something broken and follow it to completion, and get a pass for a visitor before they arrive.
 - **Administrators** work through queues: approve or reject bookings and visitors, assign maintenance work to staff, check visitors in and out at the gate, and publish news and events.
 
-The main objectives were a clear separation between a typed REST API and a mobile client, role-based access enforced on the server, realistic business rules (booking conflicts, opening hours, capacity, status workflows) and a consistent, accessible interface on phones, tablets and desktop browsers.
+### Objectives
+
+- A clear separation between a typed REST API and a mobile client.
+- Role-based access enforced on the server, not just hidden in the app.
+- Realistic business rules: booking conflicts, opening hours, capacity and status workflows.
+- A consistent, accessible interface on phones, tablets and desktop browsers, in the Northbridge University visual identity.
 
 ## Features
 
@@ -119,9 +124,15 @@ mobile/
     components/    UI components and design-system primitives
     api/           API client, endpoint functions, types
     context/       auth session, toasts and dialogs
+    hooks/         data-loading hook
+    lib/           formatting, validation, storage, responsive layout
     theme/         design tokens
-docs/              architecture, schema, API reference, guides, screenshots
+  assets/          app icons, splash image, university crest (brand/crest.svg)
+docs/              architecture, schema, API reference, guides
+  screenshots/     images used in this README
+PRODUCT.md         product brief: users, goals and design principles
 render.yaml        Render deployment blueprint for the API
+LICENSE            MIT licence
 ```
 
 ## Getting started
@@ -174,6 +185,13 @@ npx expo start
 Scan the QR code with Expo Go (Android) or the Camera app (iOS). The phone must be on the same Wi-Fi network as your computer. In development the app connects automatically to port 5000 on the computer running Expo, so no IP address needs to be configured. If Windows Firewall asks about Node.js, allow it on private networks.
 
 Press `w` in the Expo terminal to open the web version instead.
+
+### Demo accounts
+
+The sample data contains one administrator (`admin@northbridge.edu`) and several students (for example `peter.jackson@student.northbridge.edu`). No passwords are published in this repository:
+
+- With `npm run dev:memory`, the passwords come from `ADMIN_PASSWORD` and `SEED_STUDENT_PASSWORD` in your `backend/.env`, or are generated for that run and printed once in your terminal.
+- With your own database, `npm run create-admin` creates the administrator from `ADMIN_EMAIL` / `ADMIN_PASSWORD`, and students register in the app with a `@student.northbridge.edu` email.
 
 ### Useful scripts
 
@@ -324,6 +342,7 @@ See [Known limitations](#known-limitations-and-future-work) for what isn't cover
 
 ## Known limitations and future work
 
+- **No publicly hosted backend:** the API runs locally (or against your own Atlas cluster). It is ready for Render but has not been deployed, so the app needs a computer running the API on the same network.
 - **Booking race condition:** the overlap check and the insert are separate operations, so two identical requests at the same instant could both be accepted. Admin approval re-checks for conflicts. A transaction or slot lock would close the gap.
 - **Signing out ends every session of the account:** the token version is per account, so signing out on one device also signs out the others.
 - **Time zones:** dates and times are campus-local, and "today" follows the server clock. When hosting, set `TZ` to the campus time zone.

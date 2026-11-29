@@ -2,7 +2,27 @@
 
 This report lists only tests that were actually run, with their actual results. Anything **not** tested is listed at the end.
 
-## Latest verification: 27 November 2026
+## Latest verification: 30 November 2026 (release clean-up)
+
+Environment: Windows 11, Node.js 24.14, Expo SDK 58.
+
+| Check | Method | Result |
+|---|---|---|
+| Installed dependencies | `npm ls --depth=0` (backend and mobile) | Pass: no missing or invalid packages |
+| API tests | `npm test` (Vitest + Supertest, in-memory MongoDB) | Pass: **52 / 52** |
+| API type check and build | `npm run typecheck`, `npm run build` | Pass |
+| Unused code | `tsc --noUnusedLocals --noUnusedParameters` (backend), `tsc --noUnusedLocals` (mobile) | Pass after removing two unused exports |
+| Mobile static checks | `npm run typecheck`, `npm run lint`, `npx expo-doctor` | Pass: 0 errors, 0 lint findings, 20 / 20 doctor checks |
+| Mobile production bundles | `expo export --platform android` and `--platform web` | Pass |
+| Live API smoke test | `npm run dev:memory`: health; student and admin sign-in; wrong password (401); no token (401); student blocked from `/users` (403); all seven module lists for both roles (200); sign-up with a non-university email refused (400), university email accepted (201) | Pass |
+| Sample-data script | `npm run populate -- --dry-run` against Atlas (read-only) | Pass: all 26 sample items already present, nothing changed |
+| Atlas and Cloudinary | `/api/health` of the local API using the project's `.env` | `database: connected`, `storage: cloudinary` |
+| Physical phone | Expo Go on Android, by the project owner | Works |
+| Dependency audit | `npm audit --omit=dev` | Backend: 0 vulnerabilities. Mobile: 3 moderate, all `minimatch` inside Expo's build tooling (`@expo/fingerprint`), not shipped in the app; npm's only fix is a breaking Expo change |
+
+Not run: an Android or iOS production build (EAS), and anything on Render (not deployed). No Cloudinary upload was made in this run; the upload path was last verified on 27 November.
+
+## Previous verification: 27 November 2026
 
 Environment: Windows 11, Node.js 24.14, Expo SDK 58. Atlas and Cloudinary are the project's real (development) accounts.
 

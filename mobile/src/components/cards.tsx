@@ -253,5 +253,3 @@ const styles = StyleSheet.create({
   accentBar: { position: 'absolute', left: 0, top: 10, bottom: 10, width: 3, borderRadius: 2 },
   squareIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
 });
-
-export const cardFonts = fonts;

@@ -78,7 +78,3 @@ function atlasHint(err: unknown): string {
   }
   return '';
 }
-
-export async function disconnectDatabase(): Promise<void> {
-  await mongoose.disconnect();
-}
