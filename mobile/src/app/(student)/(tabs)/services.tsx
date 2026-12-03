@@ -70,7 +70,7 @@ export default function Services() {
 const styles = StyleSheet.create({
   hero: { borderRadius: radius.lg, padding: spacing.xl, flexDirection: 'row', alignItems: 'center' },
   heroLabel: { color: 'rgba(255,255,255,0.8)', fontFamily: fonts.medium, fontSize: 12 },
-  heroValue: { color: '#fff', fontFamily: fonts.bold, fontSize: 28, marginTop: 2 },
+  heroValue: { color: '#fff', fontFamily: fonts.semibold, fontSize: 28, marginTop: 2 },
   heroSub: { color: 'rgba(255,255,255,0.8)', fontFamily: fonts.regular, fontSize: 12 },
   heroLink: { color: colors.accent, fontFamily: fonts.semibold, fontSize: 14 },
 });

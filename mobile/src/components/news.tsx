@@ -27,7 +27,7 @@ export function DateTile({ iso }: { iso: string }) {
   return (
     <View style={styles.dateTile}>
       <Text style={styles.dateDay}>{d.getDate()}</Text>
-      <Text style={styles.dateMonth}>{MONTHS[d.getMonth()].toUpperCase()}</Text>
+      <Text style={styles.dateMonth}>{MONTHS[d.getMonth()]}</Text>
     </View>
   );
 }
@@ -45,7 +45,7 @@ export function NewsCard({ item, onPress, admin }: { item: NewsItem; onPress: ()
         <View style={styles.topRow}>
           {isEvent && item.eventDate ? <DateTile iso={item.eventDate} /> : null}
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={styles.category}>{item.category.toUpperCase()}</Text>
+            <Text style={styles.category}>{item.category}</Text>
             <Text style={type.h3} numberOfLines={2}>{item.title}</Text>
           </View>
         </View>
@@ -89,12 +89,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden',
     borderWidth: 1, borderColor: colors.divider, ...shadow.card,
   },
-  body: { flex: 1, padding: spacing.md, gap: 6 },
+  body: { flex: 1, padding: spacing.md, gap: spacing.xs },
   topRow: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
-  category: { fontFamily: fonts.semibold, fontSize: 10, letterSpacing: 0.8, color: colors.primary },
+  category: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16, color: colors.primary },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, flexWrap: 'wrap' },
   thumb: { width: 104, alignSelf: 'stretch', minHeight: 120 },
   dateTile: { width: 44, paddingVertical: 4, borderRadius: radius.md, backgroundColor: colors.accent, alignItems: 'center' },
-  dateDay: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 21, color: colors.onAccent },
-  dateMonth: { fontFamily: fonts.semibold, fontSize: 10, color: colors.onAccent, letterSpacing: 0.5 },
+  dateDay: { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 21, color: colors.onAccent },
+  dateMonth: { fontFamily: fonts.semibold, fontSize: 11, color: colors.onAccent },
 });

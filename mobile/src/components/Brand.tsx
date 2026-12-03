@@ -38,10 +38,10 @@ export function Logo({ size = 56, inverted = false }: { size?: number; inverted?
 export function Wordmark({ light = false }: { light?: boolean }) {
   return (
     <View>
-      <Text style={{ fontFamily: fonts.bold, fontSize: 22, color: light ? '#fff' : colors.primary, letterSpacing: -0.3 }}>
+      <Text style={{ fontFamily: fonts.semibold, fontSize: 22, color: light ? '#fff' : colors.primary, letterSpacing: -0.3 }}>
         Campus<Text style={{ color: light ? colors.accent : colors.crimson }}>Flow</Text>
       </Text>
-      <Text style={{ fontFamily: fonts.medium, fontSize: 11, color: light ? 'rgba(255,255,255,0.8)' : colors.textSecondary, letterSpacing: 0.4 }}>
+      <Text style={{ fontFamily: fonts.medium, fontSize: 11, color: light ? 'rgba(255,255,255,0.8)' : colors.textSecondary }}>
         by Northbridge University
       </Text>
     </View>

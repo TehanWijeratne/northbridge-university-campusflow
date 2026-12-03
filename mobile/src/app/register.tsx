@@ -68,7 +68,7 @@ export default function Register() {
       const { confirm: _c, firstName, lastName, ...body } = values;
       const name = `${firstName.trim()} ${lastName.trim()}`;
       await signUp({ ...body, name, studentId: body.studentId.toUpperCase().trim(), email: body.email.trim() });
-      toast('Account created — welcome to CampusFlow!');
+      toast('Account created. Welcome to CampusFlow');
     } catch (e) {
       const err = toApiError(e);
       setFormError(err.message);

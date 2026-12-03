@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
   bar: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.divider },
   barOn: { backgroundColor: colors.primary },
   center: { alignItems: 'center', gap: spacing.xxl, paddingVertical: spacing.xl },
-  title: { fontFamily: fonts.bold, fontSize: 24, lineHeight: 32, color: colors.text, textAlign: 'center' },
+  title: { fontFamily: fonts.semibold, fontSize: 24, lineHeight: 32, color: colors.text, textAlign: 'center' },
   text: { ...type.body, color: colors.textSecondary, textAlign: 'center', maxWidth: 340 },
   skip: { alignSelf: 'center', padding: spacing.sm },
   skipText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.primary },

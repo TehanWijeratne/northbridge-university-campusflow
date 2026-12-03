@@ -60,7 +60,7 @@ export default function NewsDetail() {
       <ScrollView contentContainerStyle={{ paddingBottom: spacing.xxxl }} showsVerticalScrollIndicator={false}>
         <View style={{ height: 260 }}>
           <NewsImage item={item} style={StyleSheet.absoluteFill} />
-          <LinearGradient colors={['rgba(0,0,0,0.35)', 'transparent', 'rgba(15,23,42,0.75)']} style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={['rgba(0,0,0,0.35)', 'transparent', 'rgba(15,34,61,0.75)']} style={StyleSheet.absoluteFill} />
           <SafeAreaView edges={['top']} style={styles.heroBar}>
             <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={styles.roundBtn} accessibilityRole="button" accessibilityLabel="Go back">
               <Ionicons name="chevron-back" size={22} color={colors.text} />
@@ -115,5 +115,5 @@ const styles = StyleSheet.create({
   heroBar: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
   roundBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center' },
   heroText: { position: 'absolute', left: spacing.lg, right: spacing.lg, bottom: spacing.lg, gap: spacing.sm },
-  title: { color: '#fff', fontFamily: fonts.bold, fontSize: 22, lineHeight: 29 },
+  title: { color: '#fff', fontFamily: fonts.semibold, fontSize: 22, lineHeight: 29 },
 });

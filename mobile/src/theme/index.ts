@@ -79,11 +79,10 @@ export const fonts = {
   regular: 'Poppins_400Regular',
   medium: 'Poppins_500Medium',
   semibold: 'Poppins_600SemiBold',
-  bold: 'Poppins_700Bold',
 } as const;
 
 export const type = {
-  display: { fontFamily: fonts.bold, fontSize: 26, lineHeight: 34, color: colors.text },
+  display: { fontFamily: fonts.semibold, fontSize: 26, lineHeight: 34, color: colors.text },
   h1: { fontFamily: fonts.semibold, fontSize: 22, lineHeight: 30, color: colors.text },
   h2: { fontFamily: fonts.semibold, fontSize: 18, lineHeight: 26, color: colors.text },
   h3: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 22, color: colors.text },

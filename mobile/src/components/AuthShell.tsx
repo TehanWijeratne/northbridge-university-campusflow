@@ -78,7 +78,7 @@ function ShowcasePanel({ compact = false }: { compact?: boolean }) {
   return (
     <View style={[styles.right, compact && { flex: 0.9 }]}>
       <Image source={{ uri: BRAND.campusImage }} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} accessibilityLabel="Northbridge University campus" />
-      <LinearGradient colors={['rgba(15,34,61,0.97)', 'rgba(15,34,61,0.88)', 'rgba(138,28,42,0.55)']} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['rgba(15,34,61,0.97)', 'rgba(15,34,61,0.88)', 'rgba(9,22,41,0.72)']} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
 
       <View style={styles.rightInner}>
         <View style={{ gap: spacing.sm }}>
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
   legal: { ...type.caption, textAlign: 'center' },
   right: { flex: 1.05, margin: spacing.md, borderRadius: 22, overflow: 'hidden', backgroundColor: university.navy },
   rightInner: { flex: 1, padding: 44, justifyContent: 'space-between', gap: spacing.xxl },
-  headline: { fontFamily: fonts.bold, fontSize: 38, lineHeight: 46, color: '#fff', letterSpacing: -0.5 },
+  headline: { fontFamily: fonts.semibold, fontSize: 38, lineHeight: 46, color: '#fff', letterSpacing: -0.5 },
   sub: { fontFamily: fonts.regular, fontSize: 17, lineHeight: 26, color: 'rgba(255,255,255,0.88)', maxWidth: 460 },
   preview: { borderRadius: 18, overflow: 'hidden', backgroundColor: colors.surface, ...shadow.raised, maxWidth: 520 },
   previewBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.text, paddingHorizontal: spacing.lg, paddingVertical: 10 },
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   previewBadgeText: { color: colors.success, fontFamily: fonts.medium, fontSize: 11 },
   previewStats: { flexDirection: 'row', gap: spacing.sm },
   previewStat: { flex: 1, backgroundColor: colors.primarySoft, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: 'center' },
-  previewStatNum: { fontFamily: fonts.bold, fontSize: 18, color: colors.primary },
+  previewStatNum: { fontFamily: fonts.semibold, fontSize: 18, color: colors.primary },
   strip: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, backgroundColor: 'rgba(255,255,255,0.94)', borderRadius: radius.lg, padding: spacing.md, justifyContent: 'space-around' },
   stripItem: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: spacing.sm, paddingVertical: 4 },
   stripIcon: { width: 28, height: 28, borderRadius: 8, backgroundColor: '#E6EBF3', alignItems: 'center', justifyContent: 'center' },

@@ -295,7 +295,7 @@ export const styles = StyleSheet.create({
   badgeDotSmall: { width: 6, height: 6, borderRadius: 3 },
   badgeText: { fontFamily: fonts.medium, fontSize: 12 },
   badgeDot: { position: 'absolute', top: 2, right: 2, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
-  badgeDotText: { color: colors.onAccent, fontSize: 9, fontFamily: fonts.bold },
+  badgeDotText: { color: colors.onAccent, fontSize: 9, fontFamily: fonts.semibold },
   chip: {
     flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, height: 36, borderRadius: radius.pill,
     backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border,

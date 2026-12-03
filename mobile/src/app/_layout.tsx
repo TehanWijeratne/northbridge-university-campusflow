@@ -1,5 +1,5 @@
 import {
-  Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, useFonts,
+  Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, useFonts,
 } from '@expo-google-fonts/poppins';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -17,7 +17,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 const FULL_WIDTH = new Set(['onboarding', 'welcome', 'login', 'register', '(student)', 'admin']);
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({ Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold });
+  const [fontsLoaded, fontError] = useFonts({ Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold });
   return (
     <SafeAreaProvider>
       <AuthProvider>

@@ -23,7 +23,7 @@ export function SideNav({ state, descriptors, navigateToTab }: TabBarProps) {
         <Wordmark />
       </View>
 
-      <Text style={styles.section}>{user?.role === 'admin' ? 'ADMIN CONSOLE' : 'MENU'}</Text>
+      <Text style={styles.section}>{user?.role === 'admin' ? 'Admin console' : 'Menu'}</Text>
       <View style={{ gap: 4 }}>
         {state.routes.map((route, i) => {
           const { options } = descriptors[route.key];
@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg, paddingVertical: spacing.xl,
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.xs, marginBottom: spacing.xxl },
-  section: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 1, color: colors.textMuted, paddingHorizontal: spacing.md, marginBottom: spacing.sm },
+  section: { fontFamily: fonts.medium, fontSize: 12, color: colors.textMuted, paddingHorizontal: spacing.md, marginBottom: spacing.sm },
   item: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, height: 46, paddingHorizontal: spacing.md, borderRadius: radius.md },
   itemHover: { backgroundColor: colors.surfaceAlt },
   itemActive: { backgroundColor: colors.primarySoft },

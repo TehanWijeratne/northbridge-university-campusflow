@@ -14,7 +14,7 @@ export function AuthHero({ title, subtitle }: { title: string; subtitle: string 
       {!wide && <CrestTile size={76} />}
       <View style={styles.eyebrowRow}>
         <View style={styles.rule} />
-        <Text style={styles.eyebrow}>{BRAND.university.toUpperCase()}</Text>
+        <Text style={styles.eyebrow}>{BRAND.university}</Text>
         <View style={styles.rule} />
       </View>
       <Text style={styles.title} accessibilityRole="header">{title}</Text>
@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: 6, marginBottom: spacing.xs },
   eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.lg },
   rule: { width: 18, height: 1, backgroundColor: university.gold },
-  eyebrow: { fontFamily: university.serif, fontWeight: '700', fontSize: 11, letterSpacing: 2.2, color: university.navy },
+  eyebrow: { fontFamily: university.serif, fontSize: 13, color: university.navy },
   title: { fontFamily: fonts.semibold, fontSize: 26, lineHeight: 34, color: university.navy, textAlign: 'center', letterSpacing: -0.3 },
   subtitle: { ...type.body, color: university.slate, textAlign: 'center', paddingHorizontal: spacing.lg },
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

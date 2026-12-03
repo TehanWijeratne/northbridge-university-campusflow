@@ -99,11 +99,11 @@ export default function VisitorDetail() {
 
   return (
     <Screen header={<Header title="Visitor" subtitle={v.passCode} right={isAdmin && (v.status === 'Pending' || v.status === 'Approved') ? <Button title="Edit" size="sm" variant="ghost" full={false} onPress={() => router.push(editHref)} /> : undefined} />} footer={footer ? <Footer>{footer}</Footer> : undefined}>
-      <LinearGradient colors={showPass ? gradients.primary : (['#9A94AD', '#6F6A80'] as const)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.pass}>
+      <LinearGradient colors={showPass ? gradients.primary : (['#5A6470', '#475569'] as const)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.pass}>
         <View style={styles.passTop}>
           <Logo size={38} inverted />
           <View style={{ flex: 1 }}>
-            <Text style={styles.passUni}>NORTHBRIDGE UNIVERSITY</Text>
+            <Text style={styles.passUni}>Northbridge University</Text>
             <Text style={styles.passLabel}>Visitor pass</Text>
           </View>
           <Badge label={v.status} style={{ backgroundColor: 'rgba(255,255,255,0.95)' }} />
@@ -135,13 +135,13 @@ export default function VisitorDetail() {
 }
 
 const styles = StyleSheet.create({
-  pass: { borderRadius: radius.xl, padding: spacing.xl, gap: 4 },
+  pass: { borderRadius: radius.xl, padding: spacing.xl, gap: spacing.xs },
   passTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.lg },
-  passUni: { color: '#fff', fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1 },
+  passUni: { color: '#fff', fontFamily: fonts.medium, fontSize: 13 },
   passLabel: { color: 'rgba(255,255,255,0.8)', fontFamily: fonts.regular, fontSize: 12 },
   passName: { color: '#fff', fontFamily: fonts.semibold, fontSize: 22 },
   passMeta: { color: 'rgba(255,255,255,0.85)', fontFamily: fonts.regular, fontSize: 13 },
   passCode: { marginTop: spacing.lg, backgroundColor: '#fff', borderRadius: radius.md, paddingVertical: spacing.md, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: spacing.sm },
-  passCodeText: { fontFamily: fonts.bold, fontSize: 22, letterSpacing: 3, color: colors.primary },
+  passCodeText: { fontFamily: fonts.semibold, fontSize: 22, letterSpacing: 3, color: colors.primary },
   passHint: { color: 'rgba(255,255,255,0.8)', fontFamily: fonts.regular, fontSize: 12, textAlign: 'center', marginTop: spacing.sm },
 });

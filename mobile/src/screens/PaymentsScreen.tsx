@@ -113,7 +113,7 @@ export default function PaymentsScreen() {
 function SummaryCell({ label, value, color }: { label: string; value: string; color: string }) {
   return (
     <View style={{ flex: 1, alignItems: 'center' }}>
-      <Text style={{ fontFamily: fonts.bold, fontSize: 18, color }} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
+      <Text style={{ fontFamily: fonts.semibold, fontSize: 18, color }} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
       <Text style={type.caption}>{label}</Text>
     </View>
   );

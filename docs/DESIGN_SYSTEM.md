@@ -39,7 +39,7 @@ Font: **Poppins** (Google Fonts, loaded with `@expo-google-fonts/poppins`), a ge
 
 | Style | Font / size / line height | Use |
 |---|---|---|
-| `display` | Bold 26/34 | Welcome headline |
+| `display` | SemiBold 26/34 | Welcome headline |
 | `h1` | SemiBold 22/30 | Page titles |
 | `h2` | SemiBold 18/26 | Section and detail titles |
 | `h3` | SemiBold 15/22 | Card titles, section headers |
@@ -105,3 +105,10 @@ Breakpoints live in `mobile/src/lib/layout.tsx` (`wide` â‰¥ 900 px, `desktop` â‰
 ## Accessibility
 
 Interactive elements expose `accessibilityRole`, labels and states (selected, disabled, busy). Errors and toasts use live regions. Primary and secondary text on white and navy surfaces is high-contrast. All text colours, including `textMuted` and every status-badge colour on its soft fill, were checked on 2026-11-27 and meet WCAG AA (4.5:1) for small text. Filter chips and segments have a 44 pt touch area.
+
+## Polish rules (unslop pass, 2026-12-03)
+- Weights 400, 500 and 600 only; Poppins 700 is no longer loaded.
+- Sentence case everywhere: no uppercase or letter-spaced small labels (the visitor pass code is the one exception).
+- Icons take their text colour (navy or muted), never a status hue of their own.
+- Home headers name the date, not a greeting.
+- Gradients and scrims stay inside the navy ramp.

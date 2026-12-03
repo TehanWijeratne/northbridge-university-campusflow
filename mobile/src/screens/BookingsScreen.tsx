@@ -120,6 +120,6 @@ export default function BookingsScreen() {
 
 const styles = StyleSheet.create({
   dateHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
-  dateNum: { fontFamily: fonts.bold, fontSize: 40, lineHeight: 46, color: colors.text, letterSpacing: -1 },
+  dateNum: { fontFamily: fonts.semibold, fontSize: 40, lineHeight: 46, color: colors.text, letterSpacing: -1 },
   dayCount: { fontFamily: fonts.semibold, fontSize: 12, color: colors.primary, backgroundColor: colors.primarySoft, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' },
 });

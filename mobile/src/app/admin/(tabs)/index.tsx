@@ -12,7 +12,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Avatar, Badge, Card, EmptyState, ErrorState, IconButton, ListRow, LoadingState, SectionHeader, StatTile } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
 import { useApi } from '@/hooks/useApi';
-import { compactMoney, dayShort, fromISODate, greeting, relativeDay, timeAgo } from '@/lib/format';
+import { compactMoney, dayShort, formatDate, fromISODate, relativeDay, timeAgo } from '@/lib/format';
 import { colors, fonts, gradients, radius, spacing, type } from '@/theme';
 
 /** Administrative dashboard - campus activity at a glance. */
@@ -29,7 +29,7 @@ export default function AdminDashboard() {
       <View style={styles.topBar}>
         {!wide && <Logo size={40} />}
         <View style={{ flex: 1 }}>
-          <Text style={type.caption}>{greeting()}</Text>
+          <Text style={type.caption}>{formatDate(new Date(), { weekday: true })}</Text>
           <Text style={type.h3}>Admin console</Text>
         </View>
         <IconButton icon="notifications-outline" label="Pending approvals" badge={pendingTotal} onPress={() => router.push('/admin/bookings')} />
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   hero: { borderRadius: radius.xl, padding: spacing.xl, overflow: 'hidden' },
   heroCircle: { position: 'absolute', right: -40, top: -50, width: 170, height: 170, borderRadius: 85, backgroundColor: 'rgba(255,255,255,0.07)' },
   heroLabel: { color: 'rgba(255,255,255,0.8)', fontFamily: fonts.medium, fontSize: 13 },
-  heroValue: { color: '#fff', fontFamily: fonts.bold, fontSize: 34, marginTop: 2 },
+  heroValue: { color: '#fff', fontFamily: fonts.semibold, fontSize: 34, marginTop: 2 },
   heroStatLabel: { color: 'rgba(255,255,255,0.7)', fontFamily: fonts.regular, fontSize: 12 },
   heroStatValue: { color: '#fff', fontFamily: fonts.semibold, fontSize: 16 },
   heroLink: { position: 'absolute', right: spacing.lg, bottom: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#fff', paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.pill },

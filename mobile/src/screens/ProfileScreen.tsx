@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radius.lg, paddingVertical: spacing.md, marginTop: -spacing.xs, borderWidth: 1, borderColor: colors.divider },
   stat: { flex: 1, alignItems: 'center', gap: 2 },
   statDivider: { borderLeftWidth: 1, borderLeftColor: colors.divider },
-  statValue: { fontFamily: fonts.bold, fontSize: 18, color: colors.primary },
+  statValue: { fontFamily: fonts.semibold, fontSize: 18, color: colors.primary },
   avatar: { borderWidth: 3, borderColor: 'rgba(255,255,255,0.6)' },
   name: { color: '#fff', fontFamily: fonts.semibold, fontSize: 20, marginTop: spacing.md },
   email: { color: 'rgba(255,255,255,0.8)', fontFamily: fonts.regular, fontSize: 13 },

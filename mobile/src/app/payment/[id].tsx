@@ -110,6 +110,6 @@ export default function PaymentDetail() {
 
 const styles = StyleSheet.create({
   icon: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
-  amount: { fontFamily: fonts.bold, fontSize: 32, color: colors.text },
+  amount: { fontFamily: fonts.semibold, fontSize: 32, color: colors.text },
   checkoutRow: { backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: spacing.lg, gap: 4 },
 });

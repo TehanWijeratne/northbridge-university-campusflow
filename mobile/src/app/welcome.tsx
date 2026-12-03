@@ -29,7 +29,7 @@ export default function Welcome() {
     return (
       <AuthShell back={false}>
         <View style={{ gap: spacing.sm }}>
-          <Text style={styles.eyebrow}>{BRAND.university.toUpperCase()} · {BRAND.campus.toUpperCase()}</Text>
+          <Text style={styles.eyebrow}>{BRAND.university} · {BRAND.campus}</Text>
           <Text style={[type.display, { fontSize: 34, lineHeight: 42 }]}>Welcome to CampusFlow</Text>
           <Text style={[type.body, { color: colors.textSecondary }]}>CampusFlow brings bookings, maintenance, payments and visitors together in one place.</Text>
         </View>
@@ -79,7 +79,7 @@ export default function Welcome() {
 }
 
 const styles = StyleSheet.create({
-  eyebrow: { fontFamily: fonts.semibold, fontSize: 12, letterSpacing: 1.2, color: colors.primary },
+  eyebrow: { fontFamily: fonts.medium, fontSize: 13, color: colors.primary },
   feature: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   featureIcon: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   featureText: { fontFamily: fonts.regular, fontSize: 14 },
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   brand: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.xl },
   brandName: { fontFamily: fonts.semibold, fontSize: 20, color: '#fff', letterSpacing: -0.2 },
   bottom: { alignItems: 'center', gap: spacing.md },
-  headline: { fontFamily: fonts.bold, fontSize: 28, lineHeight: 36, color: '#fff', textAlign: 'center', letterSpacing: -0.4 },
+  headline: { fontFamily: fonts.semibold, fontSize: 28, lineHeight: 36, color: '#fff', textAlign: 'center', letterSpacing: -0.4 },
   sub: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, color: 'rgba(255,255,255,0.75)', textAlign: 'center', maxWidth: 300 },
   cta: { alignSelf: 'stretch', marginTop: spacing.lg },
 });
